@@ -1,0 +1,4916 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mimetika - Conectividad de Estudio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+body {
+  margin: 0;
+  padding: 20px 12px 44px 12px;
+  background: #FDF8F3;
+  font-family: 'DM Sans', sans-serif;
+  color: #2C2416;
+}
+.marco {
+  max-width: 1560px;
+  margin: 0 auto;
+}
+.cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 2px solid #B85C50;
+  padding-bottom: 9px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cabecera h1 {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: 0.5px;
+}
+.cabecera span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #8B6F47;
+}
+.tablero {
+  display: grid;
+  grid-template-columns: 1fr 262px;
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .tablero {
+    grid-template-columns: 1fr;
+  }
+}
+#lienzoCaja {
+  background: #F5EBE0;
+  border: 1px solid #e2d5c3;
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: 0 3px 14px rgba(44,36,22,0.08);
+  overflow: hidden;
+}
+#lienzoCaja svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  cursor: grab;
+}
+#lienzoCaja svg.paneando {
+  cursor: grabbing;
+}
+.lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.panel {
+  background: #F5EBE0;
+  border: 1px solid #e2d5c3;
+  border-radius: 12px;
+  padding: 11px 12px;
+}
+.panel h2 {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #8B6F47;
+  margin: 0 0 8px 0;
+}
+#aviso {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #6b5a3e;
+  min-height: 46px;
+}
+#aviso b {
+  color: #2C2416;
+}
+#aviso em {
+  font-style: normal;
+  color: #5f7350;
+}
+select, input[type=text] {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 8px;
+  border: 1px solid #d7c6b0;
+  border-radius: 6px;
+  background: #FDF8F3;
+  color: #2C2416;
+  margin-bottom: 7px;
+}
+.botonera {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+button {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #FDF8F3;
+  background: #B85C50;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 11px;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+}
+button.suave {
+  background: #8B6F47;
+}
+button.hueca {
+  background: transparent;
+  color: #8B6F47;
+  border: 1px solid #cbb79c;
+}
+button:hover {
+  background: #9d4a3f;
+}
+button.suave:hover {
+  background: #71592f;
+}
+button.hueca:hover {
+  background: #ede0cf;
+  color: #2C2416;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button:focus-visible {
+  outline: 3px solid #9BB08F;
+  outline-offset: 2px;
+}
+#resultadoConsigna {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #6b5a3e;
+  margin-top: 8px;
+}
+#resultadoConsigna b {
+  color: #2C2416;
+}
+#resultadoConsigna ul {
+  margin: 5px 0 0 0;
+  padding-left: 16px;
+}
+#resultadoConsigna li {
+  margin-bottom: 2px;
+}
+.pista {
+  font-size: 11px;
+  color: #9d8a6c;
+  line-height: 1.4;
+  margin-top: 7px;
+}
+.puntaCable {
+  cursor: grab;
+}
+.puntaCable.agarrada {
+  cursor: grabbing;
+}
+.boca {
+  cursor: help;
+}
+.tapaEquipo {
+  cursor: pointer;
+}
+.llaveFantasma {
+  cursor: pointer;
+}
+.llavePower {
+  cursor: pointer;
+}
+.pulso {
+  pointer-events: none;
+}
+.chispa {
+  pointer-events: none;
+  opacity: 0;
+}
+.velo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(44,36,22,0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 60;
+}
+.velo.abierto {
+  display: flex;
+}
+body.proyector .lateral {
+  display: none;
+}
+body.proyector .tablero {
+  grid-template-columns: 1fr;
+}
+body.proyector .cabecera {
+  margin-bottom: 8px;
+}
+#salirProyector {
+  display: none;
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 40;
+}
+body.proyector #salirProyector {
+  display: block;
+}
+.perilla {
+  cursor: ns-resize;
+}
+.puntaCable:focus-visible,
+.perilla:focus-visible,
+.llavePower:focus-visible,
+.llaveFantasma:focus-visible {
+  outline: none;
+}
+.puntaCable:focus-visible .aro,
+.perilla:focus-visible .aro,
+.llavePower:focus-visible .aro,
+.llaveFantasma:focus-visible .aro {
+  stroke: #B85C50;
+  stroke-width: 2.6;
+  opacity: 1;
+}
+.chispa.fallada {
+  animation: chispearFalla 1.7s linear infinite;
+}
+.chispa.fallada.reves {
+  animation: chispearFallaReves 1.7s linear infinite;
+}
+@keyframes chispearFalla {
+  0% { stroke-dashoffset: 0; opacity: 0.95; }
+  38% { opacity: 0.95; }
+  40% { opacity: 0.08; }
+  55% { opacity: 0.08; }
+  57% { opacity: 0.95; }
+  78% { opacity: 0.95; }
+  80% { opacity: 0.1; }
+  92% { opacity: 0.1; }
+  94% { opacity: 0.95; }
+  100% { stroke-dashoffset: -44; opacity: 0.95; }
+}
+@keyframes chispearFallaReves {
+  0% { stroke-dashoffset: 0; opacity: 0.95; }
+  38% { opacity: 0.95; }
+  40% { opacity: 0.08; }
+  55% { opacity: 0.08; }
+  57% { opacity: 0.95; }
+  78% { opacity: 0.95; }
+  80% { opacity: 0.1; }
+  92% { opacity: 0.1; }
+  94% { opacity: 0.95; }
+  100% { stroke-dashoffset: 44; opacity: 0.95; }
+}
+.tarjetaExamen {
+  background: #ede0cf;
+  border: 1px solid #d7c6b0;
+  border-radius: 8px;
+  padding: 9px 10px;
+  margin-bottom: 8px;
+}
+.tarjetaExamen .reloj {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: #2C2416;
+}
+.tarjetaExamen .marcador {
+  font-size: 11px;
+  color: #8B6F47;
+  float: right;
+  margin-top: 4px;
+}
+.consignaExamen {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #2C2416;
+  margin-top: 6px;
+  clear: both;
+}
+#pasoGuiado {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #6b5a3e;
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: #ede0cf;
+  border-radius: 8px;
+  display: none;
+}
+#pasoGuiado.activo {
+  display: block;
+}
+#pasoGuiado b {
+  color: #2C2416;
+}
+.aro {
+  opacity: 0;
+}
+.tapaEquipo.movible {
+  cursor: move;
+}
+.cartelAncho {
+  background: #FDF8F3;
+  border: 2px solid #8B6F47;
+  border-radius: 14px;
+  padding: 24px 28px 20px 28px;
+  max-width: 520px;
+  box-shadow: 0 14px 44px rgba(44,36,22,0.34);
+  animation: asomarCartel 0.26s ease-out;
+}
+.cartelAncho h3 {
+  margin: 0 0 6px 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #2C2416;
+}
+.cartelAncho p {
+  margin: 0 0 12px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #6b5a3e;
+}
+.cartelAncho .botonera {
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+.pasosOnda {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+.pasosOnda span {
+  height: 4px;
+  flex: 1;
+  border-radius: 2px;
+  background: #e2d5c3;
+}
+.pasosOnda span.hecho {
+  background: #9BB08F;
+}
+.ilustraOnda {
+  background: #F5EBE0;
+  border: 1px solid #e2d5c3;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.ilustraOnda svg {
+  max-width: 100%;
+  height: auto;
+}
+#listaBitacora {
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid #e2d5c3;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #F5EBE0;
+}
+#listaBitacora ol {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #6b5a3e;
+}
+#listaBitacora li {
+  margin-bottom: 2px;
+}
+#listaBitacora li b {
+  color: #2C2416;
+}
+#listaBitacora li.malo b {
+  color: #B85C50;
+}
+.reloj chico {
+  font-family: 'JetBrains Mono', monospace;
+}
+.selectorFalla {
+  margin-bottom: 0;
+}
+.fantasmaRuta {
+  pointer-events: none;
+}
+.cartelLogro {
+  background: #FDF8F3;
+  border: 2px solid #9BB08F;
+  border-radius: 14px;
+  padding: 26px 30px 22px 30px;
+  max-width: 440px;
+  box-shadow: 0 14px 44px rgba(44,36,22,0.34);
+  text-align: center;
+  animation: asomarCartel 0.26s ease-out;
+}
+@keyframes asomarCartel {
+  from { transform: scale(0.93); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.selloLogro {
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 12px auto;
+  border-radius: 50%;
+  background: #9BB08F;
+  color: #FDF8F3;
+  font-size: 24px;
+  line-height: 46px;
+  font-weight: 700;
+}
+.cartelLogro h3 {
+  margin: 0 0 4px 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #2C2416;
+}
+.rotuloLogro {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #7d9a6a;
+  margin-bottom: 10px;
+}
+#cuerpoLogro p {
+  margin: 0 0 18px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #6b5a3e;
+  text-align: left;
+}
+#cuerpoLogro ul {
+  margin: 0 0 18px 0;
+  padding-left: 18px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #6b5a3e;
+}
+#cuerpoLogro li b {
+  color: #2C2416;
+}
+.cartelLogro button {
+  font-size: 13px;
+  padding: 9px 26px;
+  background: #9BB08F;
+  color: #2C2416;
+}
+.cartelLogro button:hover {
+  background: #86a075;
+}
+.cartelLlave {
+  background: #FDF8F3;
+  border: 2px solid #8B6F47;
+  border-radius: 14px;
+  padding: 24px 28px 20px 28px;
+  max-width: 360px;
+  box-shadow: 0 14px 44px rgba(44,36,22,0.34);
+  animation: asomarCartel 0.26s ease-out;
+}
+.cartelLlave h3 {
+  margin: 0 0 6px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #2C2416;
+}
+.cartelLlave p {
+  margin: 0 0 14px 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #6b5a3e;
+}
+.cartelLlave input {
+  margin-bottom: 12px;
+}
+.cartelLlave .botonera {
+  justify-content: flex-end;
+}
+#errorLlave {
+  font-size: 12px;
+  color: #B85C50;
+  font-weight: 700;
+  min-height: 16px;
+  margin-bottom: 8px;
+}
+.chispa.viva {
+  opacity: 0.95;
+  animation: chispear 1.7s linear infinite;
+}
+.chispa.viva.reves {
+  animation: chispearReves 1.7s linear infinite;
+}
+@keyframes chispear {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -44; }
+}
+@keyframes chispearReves {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 44; }
+}
+.pulso.corriendo {
+  opacity: 0.9;
+  animation: correrSenal 0.9s linear infinite;
+}
+@keyframes correrSenal {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -44; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulso.corriendo {
+    animation: none;
+  }
+  .chispa.viva {
+    animation: none;
+  }
+}
+</style>
+</head>
+<body>
+<div id="veloOnda" class="velo">
+  <div class="cartelAncho" role="dialog" aria-modal="true" aria-labelledby="tituloOnda">
+    <div class="pasosOnda" id="pasosOnda"></div>
+    <h3 id="tituloOnda"></h3>
+    <div class="ilustraOnda" id="ilustraOnda"></div>
+    <div id="cuerpoOnda"></div>
+    <div class="botonera">
+      <button id="botonSaltarOnda" type="button" class="hueca">No mostrar m&aacute;s</button>
+      <button id="botonAtrasOnda" type="button" class="hueca">Atr&aacute;s</button>
+      <button id="botonSigueOnda" type="button" class="suave">Siguiente</button>
+    </div>
+  </div>
+</div>
+<div id="veloBitacora" class="velo">
+  <div class="cartelAncho" role="dialog" aria-modal="true" aria-labelledby="tituloBitacora">
+    <h3 id="tituloBitacora">Bit&aacute;cora de la sesi&oacute;n</h3>
+    <p>Todo lo que hiciste, en orden. Sirve para revisar el camino y no solo el resultado.</p>
+    <div id="listaBitacora"></div>
+    <div class="botonera">
+      <button id="botonBorrarBitacora" type="button" class="hueca">Limpiar</button>
+      <button id="botonBajarBitacora" type="button" class="hueca">Bajar TXT</button>
+      <button id="botonCerrarBitacora" type="button" class="suave">Cerrar</button>
+    </div>
+  </div>
+</div>
+<div id="veloNombre" class="velo">
+  <div class="cartelLlave" role="dialog" aria-modal="true" aria-labelledby="tituloNombre">
+    <h3 id="tituloNombre">Antes de empezar</h3>
+    <p>Pon&eacute; tu nombre y apellido. Va a figurar en el acta del examen.</p>
+    <input type="text" id="campoNombre" placeholder="Nombre y apellido" maxlength="60" autocomplete="off">
+    <div id="errorNombre"></div>
+    <div class="botonera">
+      <button id="botonCancelarNombre" type="button" class="hueca">Cancelar</button>
+      <button id="botonArrancarExamen" type="button" class="suave">Empezar</button>
+    </div>
+  </div>
+</div>
+<div id="veloConsigna" class="velo">
+  <div class="cartelAncho" role="dialog" aria-modal="true" aria-labelledby="tituloNuevaConsigna">
+    <h3 id="tituloNuevaConsigna">Crear consigna con este patch</h3>
+    <p>Se van a guardar las conexiones que hay ahora en el lienzo. El alumno la va a ver en el selector y la va a poder verificar como cualquier otra.</p>
+    <input type="text" id="campoConsigna" placeholder="T&iacute;tulo de la consigna" maxlength="60" autocomplete="off">
+    <input type="text" id="campoDetalleConsigna" placeholder="Consigna para el alumno" maxlength="200" autocomplete="off">
+    <div id="resumenConsigna"></div>
+    <div class="botonera">
+      <button id="botonCancelarConsigna" type="button" class="hueca">Cancelar</button>
+      <button id="botonGrabarConsigna" type="button" class="suave">Guardar consigna</button>
+    </div>
+  </div>
+</div>
+<div id="veloLlave" class="velo">
+  <div class="cartelLlave" role="dialog" aria-modal="true" aria-labelledby="tituloLlave">
+    <h3 id="tituloLlave">Resolver es para el docente</h3>
+    <p>Esta opci&oacute;n arma el patch por vos. Si est&aacute;s cursando, cerr&aacute; este cartel y prob&aacute; con <b>Verificar</b>: te dice qu&eacute; falta sin darte la respuesta.</p>
+    <input type="password" id="campoLlave" placeholder="Contrase&ntilde;a" autocomplete="off">
+    <div id="errorLlave"></div>
+    <div class="botonera">
+      <button id="botonCancelarLlave" type="button" class="hueca">Cancelar</button>
+      <button id="botonEntrarLlave" type="button" class="suave">Entrar</button>
+    </div>
+  </div>
+</div>
+<div id="veloLogro" class="velo">
+  <div class="cartelLogro" role="dialog" aria-modal="true" aria-labelledby="tituloLogro">
+    <div class="selloLogro" id="selloLogro">&#10003;</div>
+    <div class="rotuloLogro" id="rotuloLogro">Objetivo cumplido</div>
+    <h3 id="tituloLogro"></h3>
+    <div id="cuerpoLogro"></div>
+    <button id="botonContinuar" type="button">Continuar</button>
+  </div>
+</div>
+<div class="marco">
+  <div class="cabecera">
+    <h1>Conectividad de Estudio</h1>
+    <span>MIMETIKA &middot; Estudio v3</span>
+  </div>
+  <div class="tablero">
+    <div id="lienzoCaja"></div>
+    <div class="lateral">
+      <div class="panel">
+        <h2>Estado</h2>
+        <div id="aviso"></div>
+      </div>
+      <div class="panel">
+        <h2>Consigna</h2>
+        <select id="selectorConsigna"></select>
+        <div class="botonera">
+          <button id="botonVerificar" type="button">Verificar</button>
+          <button id="botonGuiado" type="button" class="suave">Modo guiado</button>
+          <button id="botonComparar" type="button" class="hueca">Comparar</button>
+          <button id="botonResolver" type="button" class="hueca">Resolver</button>
+        </div>
+        <div id="pasoGuiado"></div>
+        <div id="resultadoConsigna"></div>
+      </div>
+      <div class="panel">
+        <h2>Ejercicios</h2>
+        <select id="selectorFalla" class="selectorFalla"></select>
+        <div class="botonera" style="margin-top:7px">
+          <button id="botonFalla" type="button" class="suave">Buscar la falla</button>
+          <button id="botonPista" type="button" class="hueca">Pista</button>
+        </div>
+        <div class="botonera" style="margin-top:6px">
+          <button id="botonExamen" type="button">Tomar examen</button>
+          <button id="botonPlanilla" type="button" class="hueca">Planilla</button>
+        </div>
+        <div id="cajaExamen"></div>
+      </div>
+      <div class="panel">
+        <h2>Vista</h2>
+        <div class="botonera">
+          <button id="botonProyector" type="button" class="suave">Proyector</button>
+          <button id="botonAcercar" type="button" class="hueca">Zoom +</button>
+          <button id="botonAlejar" type="button" class="hueca">Zoom &minus;</button>
+          <button id="botonEncuadrar" type="button" class="hueca">Encuadrar</button>
+        </div>
+        <p class="pista"> La rueda del mouse genera zoom, arrastr&aacute; el fondo para desplazar. Toc&aacute; un equipo para ver correr la se&ntilde;al.</p>
+      </div>
+      <div class="panel">
+        <h2>Exportar</h2>
+        <div class="botonera">
+          <button id="botonPng" type="button" class="hueca">PNG</button>
+          <button id="botonSvg" type="button" class="hueca">SVG</button>
+          <button id="botonPdf" type="button" class="hueca">PDF</button>
+          <button id="botonTxt" type="button" class="hueca">Patch list</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Patch</h2>
+        <input type="text" id="nombrePreset" placeholder="Nombre del patch" maxlength="40">
+        <div class="botonera">
+          <button id="botonGuardar" type="button" class="suave">Guardar</button>
+          <button id="botonSoltar" type="button" class="hueca">Soltar cables</button>
+          <button id="botonReiniciar" type="button">Reiniciar todo</button>
+        </div>
+        <select id="selectorPreset"></select>
+        <div class="botonera">
+          <button id="botonCargar" type="button" class="hueca">Cargar</button>
+          <button id="botonBorrar" type="button" class="hueca">Borrar</button>
+        </div>
+        <div class="botonera" style="margin-top:6px">
+          <button id="botonDeshacer" type="button" class="hueca">&#8630; Deshacer</button>
+          <button id="botonRehacer" type="button" class="hueca">&#8631; Rehacer</button>
+          <button id="botonEnlace" type="button" class="hueca">Copiar enlace</button>
+        </div>
+        <div class="botonera" style="margin-top:6px">
+          <button id="botonBitacora" type="button" class="hueca">Bit&aacute;cora</button>
+          <button id="botonNuevaConsigna" type="button" class="hueca">Crear consigna</button>
+          <button id="botonAyuda" type="button" class="hueca">Ayuda</button>
+        </div>
+        <p class="pista">Arrastr&aacute; un equipo para moverlo de lugar. Atajos: V verificar &middot; C comparar &middot; G guiado &middot; F falla &middot; P proyector &middot; Z deshacer &middot; E encuadrar</p>
+      </div>
+    </div>
+  </div>
+</div>
+<button id="salirProyector" type="button">Salir del proyector</button>
+<script>
+var NS = "http://www.w3.org/2000/svg";
+var puntosConexion = [];
+var cables = [];
+var arrastre = null;
+var paneo = null;
+var lienzo = null;
+var avisoCaja = null;
+var ultimoDetalle = "";
+var tintaCable = "#2C2416";
+var pilaAtras = [];
+var pilaAdelante = [];
+var baseDatos = null;
+var equipoIluminado = "";
+var vista = { x: 0, y: 0, w: 2040, h: 1200 };
+var lucesDiagnostico = {};
+var fantasmas = [false, false, false, false, false, false, false, false];
+var llavesFantasma = [];
+var estadoPower = { computadora: false, grabador: false, consola: false, monitorIzq: false, monitorDer: false };
+var marcaEncendido = {};
+var marcaApagado = {};
+var turnoPower = 0;
+var lucesPower = {};
+var conSenal = {};
+var fallaActual = null;
+var pistasDadas = 0;
+var fallaCompanera = null;
+var guiando = false;
+var examen = null;
+var relojExamen = null;
+var enProyector = false;
+var appLista = false;
+var bitacora = [];
+var arranqueSesion = new Date().getTime();
+var pasoOnda = 0;
+var nombreAlumno = "";
+var consignasCaseras = [];
+var desplazos = {};
+var arrastreEquipo = null;
+var comparando = false;
+var capaTapas = null;
+
+var ondaPasos = [
+  {
+    titulo: "Esto es un estudio de grabaci\u00f3n",
+    dibujo: "estudio",
+    cuerpo: "A la izquierda est\u00e1n los equipos con sus paneles traseros: micr\u00f3fonos, procesadores, la consola de 8 canales, el dispositivo de grabaci\u00f3n y la computadora. Todos los conectores que ves son reales y se pueden usar."
+  },
+  {
+    titulo: "Los cables salen del panel de la derecha",
+    dibujo: "cable",
+    cuerpo: "Agarr\u00e1 una punta y arrastrala hasta el conector. Los compatibles se marcan con un anillo verde. Para soltar una conexi\u00f3n, volv\u00e9 a agarrar esa punta. Un TRS no entra en un XLR3."
+  },
+  {
+    titulo: "Los puntos verdes son se\u00f1al",
+    dibujo: "chispa",
+    cuerpo: "Cuando una conexi\u00f3n est\u00e1 bien hecha, la se\u00f1al empieza a viajar por el cable. Si un equipo est\u00e1 apagado o un condensador no tiene Phantom Power, la se\u00f1al se corta ah\u00ed. Segu\u00ed las chispas para diagnosticar."
+  },
+  {
+    titulo: "Eleg\u00ed una consigna y verific\u00e1",
+    dibujo: "consigna",
+    cuerpo: "En el panel derecho eleg\u00eds qu\u00e9 armar. <b>Verificar</b> te dice qu\u00e9 falta sin darte la respuesta, y <b>Modo guiado</b> te lleva paso a paso. Cuando quieras practicar diagn\u00f3stico, prob\u00e1 <b>Buscar la falla</b>."
+  }
+];
+var logrosPrevios = {};
+var silencioLogro = false;
+var difiriendoLogro = false;
+var docenteAutorizado = false;
+var laLlave = "Titoro26";
+var relatoLogro = {
+  monitoreo: {
+    titulo: "Monitoreo conectado",
+    cuerpo: "El Control Room Out llega a los dos monitores. Como son activos, cada uno tiene su propia etapa de amplificaci\u00f3n: por eso no hay amplificador de potencia en el medio."
+  },
+  reproduccion: {
+    titulo: "Reproducci\u00f3n de se\u00f1al",
+    cuerpo: "Las ocho salidas del dispositivo de grabaci\u00f3n vuelven por los Tape In. Ahora la consola puede escuchar lo que sale de la DAW."
+  },
+  usb: {
+    titulo: "Enlace USB establecido",
+    cuerpo: "La computadora y el dispositivo de grabaci\u00f3n quedaron enlazados. Por ac\u00e1 viaja el audio digital en los dos sentidos: lo que grab\u00e1s y lo que reproduc\u00eds."
+  },
+  paralelo: {
+    titulo: "Reverb en paralelo",
+    cuerpo: "El env\u00edo Aux 1 alimenta el reverb y el retorno entra por el Line In de los canales 7 y 8. La se\u00f1al seca sigue viajando por su propio canal: eso es paralelo, y por eso el Mix del procesador va al 100 por ciento wet."
+  },
+  serie: {
+    titulo: "Procesador de din\u00e1mica en serie",
+    cuerpo: "Los cables Y interrumpen los canales 1 y 4 por el Insert. Toda la se\u00f1al del canal atraviesa el procesador: eso es serie, y ac\u00e1 la dosis se ajusta en el aparato, no en la consola."
+  },
+  encendido: {
+    titulo: "Cadena de encendido en orden",
+    cuerpo: "Computadora, dispositivo de grabaci\u00f3n, consola, monitoreo y reci\u00e9n ah\u00ed el nivel. El monitoreo entra \u00faltimo y con el nivel abajo, para que ning\u00fan transitorio de encendido salga por los parlantes."
+  },
+  apagado: {
+    titulo: "Cadena de apagado en orden",
+    cuerpo: "El nivel a cero antes de tocar cualquier llave, y la computadora al final. Los parlantes se callan antes de que nada m\u00e1s se mueva."
+  }
+};
+var ordenEncendido = ["computadora", "grabador", "consola", "monitores", "nivel"];
+var ordenApagado = ["nivel", "monitores", "consola", "grabador", "computadora"];
+var nombresPower = {
+  computadora: "la computadora",
+  grabador: "el dispositivo de grabaci\u00f3n",
+  consola: "la consola",
+  monitores: "el sistema de monitoreo",
+  nivel: "el nivel del monitoreo"
+};
+var nivelMonitor = { monitorIzq: 0, monitorDer: 0 };
+var perillasNivel = {};
+var arrastreNivel = null;
+
+var cadenaMonitoreo = [
+  ["ctrlRoomIzq", "monitorIzq"],
+  ["ctrlRoomDer", "monitorDer"]
+];
+
+var cadenaReproduccion = [
+  ["salidaGrabador1", "canal1TapeIn"],
+  ["salidaGrabador2", "canal2TapeIn"],
+  ["salidaGrabador3", "canal3TapeIn"],
+  ["salidaGrabador4", "canal4TapeIn"],
+  ["salidaGrabador5", "canal5TapeIn"],
+  ["salidaGrabador6", "canal6TapeIn"],
+  ["salidaGrabador7", "canal7TapeIn"],
+  ["salidaGrabador8", "canal8TapeIn"]
+];
+
+var cadenaUsb = [
+  ["usbGrabador", "usbTorre"]
+];
+
+var cadenaParalelo = [
+  ["auxSend1", "reverbEntradaIzq"],
+  ["reverbSalidaIzq", "canal7LineIn"],
+  ["reverbSalidaDer", "canal8LineIn"]
+];
+
+var cadenaSerie = [
+  { insert: "canal1Insert", entra: "compresorEntrada1", vuelve: "compresorSalida1" },
+  { insert: "canal4Insert", entra: "compresorEntrada2", vuelve: "compresorSalida2" }
+];
+
+var consignas = [
+  {
+    id: "encendido",
+    titulo: "Cadena de encendido",
+    detalle: "Computadora, dispositivo de grabaci\u00f3n, consola, el monitoreo y por \u00faltimo sub\u00ed el nivel. El monitoreo va al final y con el nivel abajo: as\u00ed ning\u00fan transitorio de encendido llega a los parlantes.",
+    rutas: [],
+    cadenaPower: "encendido",
+    soloPower: true
+  },
+  {
+    id: "apagado",
+    titulo: "Cadena de apagado",
+    detalle: "Al rev\u00e9s y empezando por el nivel: bajalo a cero, despu\u00e9s apag\u00e1 el monitoreo, la consola, el dispositivo de grabaci\u00f3n y por \u00faltimo la computadora. Los parlantes se callan antes de que nada m\u00e1s se mueva.",
+    rutas: [],
+    cadenaPower: "apagado",
+    soloPower: true
+  },
+  {
+    id: "todo",
+    titulo: "Estudio completo",
+    detalle: "Las cinco conexiones del diagn\u00f3stico m\u00e1s la cadena de encendido en orden.",
+    rutas: cadenaMonitoreo.concat(cadenaReproduccion, cadenaUsb, cadenaParalelo),
+    conSerie: true,
+    cadenaPower: "encendido"
+  },
+  {
+    id: "monitoreo",
+    titulo: "Monitoreo",
+    detalle: "Control Room Out al sistema de monitoreo activo. Los monitores son activos: llevan l\u00ednea y su propia alimentaci\u00f3n, no hay amplificador de potencia.",
+    rutas: cadenaMonitoreo
+  },
+  {
+    id: "reproduccion",
+    titulo: "Reproducci\u00f3n de se\u00f1al",
+    detalle: "Rec Device Out 1 a 8 hacia los Tape In de la consola.",
+    rutas: cadenaReproduccion
+  },
+  {
+    id: "usb",
+    titulo: "Conexi\u00f3n USB",
+    detalle: "La computadora al dispositivo de grabaci\u00f3n.",
+    rutas: cadenaUsb
+  },
+  {
+    id: "paralelo",
+    titulo: "Proceso en paralelo: reverb",
+    detalle: "Env\u00edo Aux 1 al reverb, con retorno al Line In de los canales 7 y 8. El seco sigue por su canal: por eso es paralelo, y parametro Mix del procesador de reverb va al 100 por ciento.",
+    rutas: cadenaParalelo
+  },
+  {
+    id: "serie",
+    titulo: "Proceso en serie: din\u00e1mica",
+    detalle: "Procesador de din\u00e1mica a los canales 1 y 4 por el Insert, con cable Y. Toda la se\u00f1al del canal atraviesa el aparato: eso es serie.",
+    rutas: [],
+    conSerie: true,
+    soloSerie: true
+  }
+];
+
+function nodo(tipo, atrs, padre) {
+  var el = document.createElementNS(NS, tipo);
+  for (var clave in atrs) {
+    el.setAttribute(clave, atrs[clave]);
+  }
+  if (padre) {
+    padre.appendChild(el);
+  }
+  return el;
+}
+
+function texto(padre, x, y, contenido, op) {
+  op = op || {};
+  var t = nodo("text", {
+    x: x,
+    y: y,
+    "font-family": op.fuente || "'DM Sans', sans-serif",
+    "font-size": op.tam || 11,
+    "font-weight": op.peso || 700,
+    "fill": op.color || "#1c1c1c",
+    "text-anchor": op.ancla || "middle",
+    "letter-spacing": op.esp || 0
+  }, padre);
+  t.textContent = contenido;
+  return t;
+}
+
+function degradado(defs, id, paradas, vertical) {
+  var g = nodo("linearGradient", {
+    id: id,
+    x1: "0%", y1: "0%",
+    x2: vertical ? "0%" : "100%",
+    y2: vertical ? "100%" : "0%"
+  }, defs);
+  for (var i = 0; i < paradas.length; i++) {
+    nodo("stop", { offset: paradas[i][0], "stop-color": paradas[i][1] }, g);
+  }
+}
+
+function degradadoRadial(defs, id, paradas) {
+  var g = nodo("radialGradient", { id: id, cx: "40%", cy: "35%", r: "75%" }, defs);
+  for (var i = 0; i < paradas.length; i++) {
+    nodo("stop", { offset: paradas[i][0], "stop-color": paradas[i][1] }, g);
+  }
+}
+
+function armarDefiniciones(svg) {
+  var defs = nodo("defs", {}, svg);
+  degradado(defs, "gabinete", [["0%", "#AEB6BA"], ["100%", "#6F787C"]], true);
+  degradado(defs, "panelNegro", [["0%", "#565B5E"], ["55%", "#1c1e1f"], ["100%", "#0b0b0b"]], true);
+  degradado(defs, "rojoExterno", [["0%", "#DA867F"], ["100%", "#BE5850"]], true);
+  degradado(defs, "rojoInterno", [["0%", "#D3746D"], ["100%", "#B54F48"]], true);
+  degradado(defs, "franjaVerde", [["0%", "#D8E9C4"], ["100%", "#ADCA90"]], true);
+  degradado(defs, "azulEfecto", [["0%", "#C6D4E2"], ["100%", "#7F97AD"]], true);
+  degradado(defs, "franjaNaranja", [["0%", "#F9D49E"], ["100%", "#E8A25C"]], true);
+  degradado(defs, "metalFicha", [["0%", "#f4f4f4"], ["100%", "#b5b5b5"]], true);
+  degradado(defs, "metalClaro", [["0%", "#efefef"], ["100%", "#c3c3c3"]], true);
+  degradado(defs, "metalMic", [["0%", "#e8e8e8"], ["45%", "#9c9c9c"], ["100%", "#5f5f5f"]], false);
+  degradado(defs, "rejillaMic", [["0%", "#8d8d8d"], ["50%", "#3a3a3a"], ["100%", "#111111"]], false);
+  degradado(defs, "grisTorre", [["0%", "#dcdcdc"], ["100%", "#a6a6a6"]], true);
+  degradado(defs, "pantallaAzul", [["0%", "#BDDBF4"], ["100%", "#7DB1E0"]], true);
+  degradado(defs, "maderaRack", [["0%", "#A67B5B"], ["100%", "#7d5a3e"]], false);
+  degradado(defs, "cremaPanel", [["0%", "#FDF8F3"], ["100%", "#EEDFCB"]], true);
+  degradado(defs, "bandejaOscura", [["0%", "#3b3226"], ["100%", "#221c13"]], true);
+  degradadoRadial(defs, "conoParlante", [["0%", "#e2e2e2"], ["70%", "#b0b0b0"], ["100%", "#828282"]]);
+  degradadoRadial(defs, "domoParlante", [["0%", "#f2f2f2"], ["100%", "#9a9a9a"]]);
+  degradadoRadial(defs, "domoTweeter", [["0%", "#d6d6d6"], ["100%", "#4e4e4e"]]);
+  var caja = nodo("filter", {
+    id: "sombraEquipo",
+    x: "-15%", y: "-30%", width: "130%", height: "180%"
+  }, defs);
+  nodo("feDropShadow", {
+    dx: 5, dy: 9, stdDeviation: 6,
+    "flood-color": "#2C2416", "flood-opacity": 0.34
+  }, caja);
+  var mueble = nodo("filter", {
+    id: "sombraRack",
+    x: "-14%", y: "-8%", width: "128%", height: "118%"
+  }, defs);
+  nodo("feDropShadow", {
+    dx: 7, dy: 11, stdDeviation: 8,
+    "flood-color": "#2C2416", "flood-opacity": 0.38
+  }, mueble);
+}
+
+function grupoPower(clave) {
+  return clave === "monitorIzq" || clave === "monitorDer" ? "monitores" : clave;
+}
+
+function grupoEncendido(grupo) {
+  if (grupo === "monitores") {
+    return estadoPower.monitorIzq && estadoPower.monitorDer;
+  }
+  if (grupo === "nivel") {
+    return nivelMonitor.monitorIzq > 0 && nivelMonitor.monitorDer > 0;
+  }
+  return estadoPower[grupo] === true;
+}
+
+function perillaNivel(padre, clave, cx, cy) {
+  var g = nodo("g", { class: "perilla", tabindex: 0, role: "slider" }, padre);
+  nodo("circle", { cx: cx, cy: cy, r: 18, fill: "none", stroke: "#B85C50", "stroke-width": 2.6, opacity: 0, class: "aro" }, g);
+  nodo("circle", { cx: cx, cy: cy, r: 15, fill: "rgba(0,0,0,0.2)" }, g);
+  nodo("circle", { cx: cx, cy: cy, r: 13, fill: "url(#metalFicha)", stroke: "#2b2b2b", "stroke-width": 1.2 }, g);
+  nodo("circle", { cx: cx, cy: cy, r: 8, fill: "#2b2b2b" }, g);
+  var m;
+  for (m = 0; m <= 10; m = m + 2) {
+    var ang = (-135 + m * 27) * Math.PI / 180;
+    nodo("line", {
+      x1: cx + Math.cos(ang) * 16, y1: cy + Math.sin(ang) * 16,
+      x2: cx + Math.cos(ang) * 19, y2: cy + Math.sin(ang) * 19,
+      stroke: "rgba(241,230,212,0.5)", "stroke-width": 1.2
+    }, g);
+  }
+  var aguja = nodo("line", {
+    x1: cx, y1: cy, x2: cx, y2: cy - 11,
+    stroke: "#f0f0f0", "stroke-width": 2.2, "stroke-linecap": "round"
+  }, g);
+  texto(g, cx, cy + 32, "NIVEL", { tam: 9, esp: 0.8, color: "#f1e6d4" });
+  var marca = texto(g, cx + 34, cy + 4, "0", {
+    tam: 11, color: "#9BB08F", fuente: "'JetBrains Mono', monospace"
+  });
+  var t = nodo("title", {}, g);
+  t.textContent = "Nivel del monitor: arrastr\u00e1 vertical o us\u00e1 las flechas";
+  perillasNivel[clave] = { aguja: aguja, marca: marca, cx: cx, cy: cy };
+  g.addEventListener("pointerdown", function (evento) {
+    evento.preventDefault();
+    evento.stopPropagation();
+    arrastreNivel = { clave: clave, pantallaY: evento.clientY, arranque: nivelMonitor[clave] };
+    if (g.setPointerCapture) {
+      g.setPointerCapture(evento.pointerId);
+    }
+  });
+  g.addEventListener("keydown", function (evento) {
+    if (evento.key === "ArrowUp" || evento.key === "ArrowRight") {
+      evento.preventDefault();
+      moverNivel(clave, nivelMonitor[clave] + 1);
+    }
+    if (evento.key === "ArrowDown" || evento.key === "ArrowLeft") {
+      evento.preventDefault();
+      moverNivel(clave, nivelMonitor[clave] - 1);
+    }
+  });
+  return g;
+}
+
+function pintarNivel(clave) {
+  var p = perillasNivel[clave];
+  if (!p) {
+    return;
+  }
+  var valor = nivelMonitor[clave];
+  var ang = (-135 + valor * 27) * Math.PI / 180;
+  p.aguja.setAttribute("x2", (p.cx + Math.cos(ang) * 11).toFixed(1));
+  p.aguja.setAttribute("y2", (p.cy + Math.sin(ang) * 11).toFixed(1));
+  p.marca.textContent = "" + valor;
+  p.marca.setAttribute("fill", valor > 0 ? "#9BB08F" : "rgba(241,230,212,0.45)");
+}
+
+function moverNivel(clave, valor) {
+  if (valor < 0) {
+    valor = 0;
+  }
+  if (valor > 10) {
+    valor = 10;
+  }
+  if (valor === nivelMonitor[clave]) {
+    return;
+  }
+  var antes = grupoEncendido("nivel");
+  nivelMonitor[clave] = valor;
+  pintarNivel(clave);
+  var ahora = grupoEncendido("nivel");
+  if (antes !== ahora) {
+    turnoPower = turnoPower + 1;
+    if (ahora) {
+      marcaEncendido.nivel = turnoPower;
+      marcaApagado.nivel = 0;
+    } else {
+      marcaApagado.nivel = turnoPower;
+      marcaEncendido.nivel = 0;
+    }
+    var flojo = estorbaEnLaCadena("nivel", ahora);
+    if (flojo) {
+      ultimoDetalle = (ahora ? "Subiste " : "Bajaste ") + nombresPower.nivel + " antes que " + nombresPower[flojo] + ".";
+      if (!ahora) {
+        ultimoDetalle = ultimoDetalle + " El nivel se baja primero, antes de tocar cualquier llave.";
+      }
+    } else {
+      ultimoDetalle = ahora ? "Subiste el nivel del monitoreo" : "Nivel del monitoreo a cero";
+    }
+    refrescarSecuencia();
+  } else {
+    ultimoDetalle = "Nivel del monitor en " + valor;
+  }
+  revisarTodo();
+}
+
+function botonPower(padre, clave, cx, cy, rotulo, tono) {
+  var g = nodo("g", { class: "llavePower" }, padre);
+  nodo("circle", { cx: cx, cy: cy, r: 11.5, fill: "#242424", stroke: "#0d0d0d", "stroke-width": 1.4 }, g);
+  nodo("circle", { cx: cx, cy: cy, r: 9.5, fill: "#333", stroke: "#111", "stroke-width": 0.8 }, g);
+  var arco = nodo("path", {
+    d: "M " + (cx - 3.6) + " " + (cy - 2) + " A 4.6 4.6 0 1 0 " + (cx + 3.6) + " " + (cy - 2),
+    fill: "none", stroke: "#6a6a6a", "stroke-width": 1.7, "stroke-linecap": "round"
+  }, g);
+  var vara = nodo("line", {
+    x1: cx, y1: cy - 6.4, x2: cx, y2: cy - 0.6,
+    stroke: "#6a6a6a", "stroke-width": 1.7, "stroke-linecap": "round"
+  }, g);
+  var t = nodo("title", {}, g);
+  t.textContent = "Encendido de " + nombresPower[grupoPower(clave)];
+  if (rotulo) {
+    texto(g, cx, cy + 22, rotulo, { tam: 7, esp: 1, color: tono || "#cfcfcf" });
+  }
+  lucesPower[clave] = { arco: arco, vara: vara };
+  g.addEventListener("click", function (evento) {
+    evento.stopPropagation();
+    tocarPower(clave);
+  });
+  return g;
+}
+
+function pintarPower(clave) {
+  var luz = lucesPower[clave];
+  if (!luz) {
+    return;
+  }
+  var vivo = estadoPower[clave] === true;
+  luz.arco.setAttribute("stroke", vivo ? "#9BB08F" : "#6a6a6a");
+  luz.vara.setAttribute("stroke", vivo ? "#9BB08F" : "#6a6a6a");
+}
+
+function estorbaEnLaCadena(grupo, prendiendo) {
+  var orden = prendiendo ? ordenEncendido : ordenApagado;
+  var pos = -1;
+  var i;
+  for (i = 0; i < orden.length; i++) {
+    if (orden[i] === grupo) {
+      pos = i;
+    }
+  }
+  if (pos < 1) {
+    return "";
+  }
+  for (i = 0; i < pos; i++) {
+    if (prendiendo && !grupoEncendido(orden[i])) {
+      return orden[i];
+    }
+    if (!prendiendo && grupoEncendido(orden[i])) {
+      return orden[i];
+    }
+  }
+  return "";
+}
+
+function tocarPower(clave) {
+  var grupo = grupoPower(clave);
+  var antes = grupoEncendido(grupo);
+  estadoPower[clave] = !estadoPower[clave];
+  pintarPower(clave);
+  var ahora = grupoEncendido(grupo);
+  if (antes !== ahora) {
+    turnoPower = turnoPower + 1;
+    if (ahora) {
+      marcaEncendido[grupo] = turnoPower;
+      marcaApagado[grupo] = 0;
+    } else {
+      marcaApagado[grupo] = turnoPower;
+      marcaEncendido[grupo] = 0;
+    }
+    var flojo = estorbaEnLaCadena(grupo, ahora);
+    anotarBitacora((ahora ? "Encendi\u00f3 " : "Apag\u00f3 ") + nombresPower[grupo] + (flojo ? " fuera de orden" : ""), flojo !== "");
+    if (flojo) {
+      ultimoDetalle = (ahora ? "Prendiste " : "Apagaste ") + nombresPower[grupo] + " antes que " + nombresPower[flojo] + ".";
+      if (grupo === "monitores" && ahora) {
+        ultimoDetalle = ultimoDetalle + " El golpe de encendido de lo que falta va a salir por los parlantes.";
+      }
+      if (grupo !== "monitores" && !ahora) {
+        ultimoDetalle = ultimoDetalle + " El monitoreo sigue vivo y va a escupir el transitorio.";
+      }
+    } else {
+      ultimoDetalle = (ahora ? "Encendiste " : "Apagaste ") + nombresPower[grupo];
+    }
+  } else {
+    ultimoDetalle = estadoPower[clave]
+      ? "Falta el otro monitor para tener el sistema de monitoreo encendido"
+      : "El sistema de monitoreo qued\u00f3 a medias";
+  }
+  refrescarSecuencia();
+  revisarTodo();
+}
+
+function anotarPunto(id, x, y, tipo, rotulo, equipo, flujo) {
+  puntosConexion.push({
+    id: id,
+    x: x,
+    y: y,
+    tipo: tipo,
+    rotulo: rotulo,
+    equipo: equipo,
+    flujo: flujo,
+    tomadoPor: null
+  });
+}
+
+function buscarPunto(id) {
+  for (var i = 0; i < puntosConexion.length; i++) {
+    if (puntosConexion[i].id === id) {
+      return puntosConexion[i];
+    }
+  }
+  return null;
+}
+
+function buscarCable(id) {
+  for (var i = 0; i < cables.length; i++) {
+    if (cables[i].id === id) {
+      return cables[i];
+    }
+  }
+  return null;
+}
+
+function ficha(padre, cx, cy, r, idPunto, rotulo, equipo, flujo) {
+  r = r || 8;
+  nodo("circle", { cx: cx, cy: cy, r: r, fill: "url(#metalFicha)", stroke: "#2b2b2b", "stroke-width": 1 }, padre);
+  nodo("circle", { cx: cx, cy: cy, r: r * 0.52, fill: "#0d0d0d" }, padre);
+  nodo("circle", { cx: cx - r * 0.3, cy: cy - r * 0.32, r: r * 0.15, fill: "rgba(255,255,255,0.55)" }, padre);
+  if (idPunto) {
+    anotarPunto(idPunto, cx, cy, "trs", rotulo, equipo, flujo);
+  }
+}
+
+function fichaCanon(padre, cx, cy, idPunto, rotulo, equipo, flujo) {
+  nodo("circle", { cx: cx, cy: cy, r: 15.5, fill: "url(#metalFicha)", stroke: "#2b2b2b", "stroke-width": 1.4 }, padre);
+  nodo("circle", { cx: cx, cy: cy, r: 12, fill: "#dedede", stroke: "#7a7a7a", "stroke-width": 0.8 }, padre);
+  nodo("circle", { cx: cx - 5, cy: cy + 4.2, r: 2.5, fill: "#181818" }, padre);
+  nodo("circle", { cx: cx + 5, cy: cy + 4.2, r: 2.5, fill: "#181818" }, padre);
+  nodo("circle", { cx: cx, cy: cy - 5.4, r: 2.5, fill: "#181818" }, padre);
+  if (idPunto) {
+    anotarPunto(idPunto, cx, cy, "xlr3", rotulo, equipo, flujo);
+  }
+}
+
+function tornillo(padre, cx, cy) {
+  nodo("circle", { cx: cx, cy: cy, r: 6, fill: "url(#metalFicha)", stroke: "#555", "stroke-width": 1 }, padre);
+  nodo("line", { x1: cx - 3.4, y1: cy - 3.4, x2: cx + 3.4, y2: cy + 3.4, stroke: "#3a3a3a", "stroke-width": 1.4 }, padre);
+  nodo("line", { x1: cx - 3.4, y1: cy + 3.4, x2: cx + 3.4, y2: cy - 3.4, stroke: "#3a3a3a", "stroke-width": 1.4 }, padre);
+}
+
+function tomaElectrica(padre, x, y) {
+  nodo("rect", { x: x, y: y, width: 48, height: 34, rx: 4, fill: "url(#metalClaro)", stroke: "#4a4a4a", "stroke-width": 1.2 }, padre);
+  var d = "M " + (x + 8) + " " + (y + 11) +
+          " L " + (x + 14) + " " + (y + 5) +
+          " L " + (x + 34) + " " + (y + 5) +
+          " L " + (x + 40) + " " + (y + 11) +
+          " L " + (x + 40) + " " + (y + 29) +
+          " L " + (x + 8) + " " + (y + 29) + " Z";
+  nodo("path", { d: d, fill: "#1e1e1e", stroke: "#000", "stroke-width": 0.8 }, padre);
+  nodo("rect", { x: x + 13, y: y + 14, width: 3.6, height: 10, rx: 1, fill: "#cfcfcf" }, padre);
+  nodo("rect", { x: x + 22.2, y: y + 10, width: 3.6, height: 10, rx: 1, fill: "#cfcfcf" }, padre);
+  nodo("rect", { x: x + 31.4, y: y + 14, width: 3.6, height: 10, rx: 1, fill: "#cfcfcf" }, padre);
+}
+
+function puertoUsb(padre, x, y, idPunto, rotulo, equipo) {
+  nodo("rect", { x: x, y: y, width: 22, height: 32, rx: 5, fill: "url(#metalClaro)", stroke: "#555", "stroke-width": 1.1 }, padre);
+  nodo("rect", { x: x + 6.5, y: y + 8, width: 9, height: 16, rx: 2, fill: "#141414" }, padre);
+  nodo("rect", { x: x + 8.5, y: y + 12, width: 5, height: 8, fill: "#e9e9e9" }, padre);
+  if (idPunto) {
+    anotarPunto(idPunto, x + 11, y + 16, "usb", rotulo, equipo, "datos");
+  }
+}
+
+function cartel(padre, x, y, ancho, alto, lineas, tam) {
+  nodo("rect", { x: x + 2, y: y + 2.5, width: ancho, height: alto, rx: 4, fill: "rgba(0,0,0,0.18)" }, padre);
+  nodo("rect", { x: x, y: y, width: ancho, height: alto, rx: 4, fill: "#ffffff", stroke: "#8f8f8f", "stroke-width": 1 }, padre);
+  var salto = tam * 1.3;
+  var arranque = y + alto / 2 - (lineas.length - 1) * salto / 2 + tam * 0.35;
+  for (var i = 0; i < lineas.length; i++) {
+    texto(padre, x + ancho / 2, arranque + i * salto, lineas[i], { tam: tam });
+  }
+}
+
+function perilla(padre, cx, cy, r, rotulo, tono, cuerpo) {
+  nodo("circle", { cx: cx, cy: cy, r: r + 2, fill: "rgba(0,0,0,0.18)" }, padre);
+  nodo("circle", { cx: cx, cy: cy, r: r, fill: "url(#metalFicha)", stroke: "#2b2b2b", "stroke-width": 1.2 }, padre);
+  nodo("circle", { cx: cx, cy: cy, r: r * 0.62, fill: "#2b2b2b" }, padre);
+  nodo("line", { x1: cx, y1: cy, x2: cx + r * 0.72, y2: cy - r * 0.5, stroke: "#f0f0f0", "stroke-width": 2, "stroke-linecap": "round" }, padre);
+  if (rotulo) {
+    texto(padre, cx, cy + r + 12, rotulo, { tam: cuerpo || 7.5, esp: 0.8, color: tono || "#1c1c1c" });
+  }
+}
+function monitorActivo(capa, xParlante, xPanel, lineas, idEntrada, rotulo) {
+  var g = nodo("g", {}, capa);
+  nodo("rect", { x: xParlante, y: 8, width: 165, height: 226, rx: 12, fill: "url(#gabinete)", stroke: "#3c4245", "stroke-width": 2 }, g);
+  var cxT = xParlante + 82;
+  nodo("circle", { cx: cxT, cy: 54, r: 25, fill: "#262626" }, g);
+  nodo("circle", { cx: cxT, cy: 54, r: 18, fill: "url(#domoTweeter)" }, g);
+  nodo("circle", { cx: cxT, cy: 54, r: 7, fill: "#111" }, g);
+  nodo("circle", { cx: cxT, cy: 158, r: 61, fill: "#232323" }, g);
+  nodo("circle", { cx: cxT, cy: 158, r: 51, fill: "#484848" }, g);
+  nodo("circle", { cx: cxT, cy: 158, r: 42, fill: "url(#conoParlante)" }, g);
+  nodo("circle", { cx: cxT, cy: 158, r: 16, fill: "url(#domoParlante)" }, g);
+
+  nodo("rect", { x: xPanel, y: 8, width: 165, height: 226, rx: 22, fill: "url(#panelNegro)", stroke: "#141414", "stroke-width": 2 }, g);
+  cartel(g, xPanel + 22, 24, 121, 62, lineas, 11.5);
+  texto(g, xPanel + 82, 104, "INPUT", { tam: 8, esp: 2, color: "#cfcfcf" });
+  ficha(g, xPanel + 82, 132, 9, idEntrada, rotulo, "monitores", "entrada");
+  perillaNivel(g, idEntrada === "monitorIzq" ? "monitorIzq" : "monitorDer", xPanel + 38, 172);
+  botonPower(g, idEntrada === "monitorIzq" ? "monitorIzq" : "monitorDer", xPanel + 128, 168, "POWER", "#cfcfcf");
+  tomaElectrica(g, xPanel + 58, 196);
+  return g;
+}
+
+function armarMonitores(capa) {
+  var g = nodo("g", { id: "grupoMonitores", filter: "url(#sombraEquipo)" }, capa);
+  monitorActivo(g, 20, 190, ["Sistema de", "Monitoreo", "(Left)"], "monitorIzq", "Monitor Activo Left Input");
+  monitorActivo(g, 380, 550, ["Sistema de", "Monitoreo", "(Right)"], "monitorDer", "Monitor Activo Right Input");
+}
+
+function dibujarMicrofono(padre, cx, numero) {
+  nodo("rect", { x: cx - 20, y: 34, width: 40, height: 6, rx: 2, fill: "#4d4d4d" }, padre);
+  nodo("path", {
+    d: "M " + (cx - 19) + " 40 Q " + (cx - 31) + " 96 " + (cx - 19) + " 152",
+    fill: "none", stroke: "#5c5c5c", "stroke-width": 3.2
+  }, padre);
+  nodo("path", {
+    d: "M " + (cx + 19) + " 40 Q " + (cx + 31) + " 96 " + (cx + 19) + " 152",
+    fill: "none", stroke: "#5c5c5c", "stroke-width": 3.2
+  }, padre);
+  nodo("rect", { x: cx - 16, y: 44, width: 32, height: 46, rx: 14, fill: "url(#rejillaMic)", stroke: "#111", "stroke-width": 1.2 }, padre);
+  var f;
+  for (f = 0; f < 6; f++) {
+    nodo("line", {
+      x1: cx - 14, y1: 52 + f * 7, x2: cx + 14, y2: 52 + f * 7,
+      stroke: "rgba(220,220,220,0.28)", "stroke-width": 1
+    }, padre);
+  }
+  nodo("rect", { x: cx - 13, y: 90, width: 26, height: 62, rx: 4, fill: "url(#metalMic)", stroke: "#3d3d3d", "stroke-width": 1.2 }, padre);
+  nodo("rect", { x: cx - 14, y: 106, width: 28, height: 5, rx: 1, fill: "#2f2f2f" }, padre);
+  nodo("rect", { x: cx - 11, y: 120, width: 22, height: 12, rx: 2, fill: "#f2ece2", stroke: "#5c5c5c", "stroke-width": 0.8 }, padre);
+  texto(padre, cx, 129, "M" + numero, { tam: 7.5, color: "#2C2416" });
+  nodo("rect", { x: cx - 11, y: 150, width: 22, height: 12, rx: 2, fill: "#454545", stroke: "#2b2b2b", "stroke-width": 1 }, padre);
+  fichaCanon(padre, cx, 178, "microfono" + numero, "Micr\u00f3fono " + numero + " (condensador)", "microfonos", "salida");
+  cartel(padre, cx - 30, 198, 60, 22, ["Mic " + numero], 9.5);
+}
+
+function armarMicrofonos(capa) {
+  var g = nodo("g", { id: "grupoMicrofonos", filter: "url(#sombraEquipo)" }, capa);
+  nodo("rect", { x: 740, y: 8, width: 420, height: 230, rx: 12, fill: "url(#gabinete)", stroke: "#3c4245", "stroke-width": 2 }, g);
+  nodo("rect", { x: 752, y: 18, width: 396, height: 210, rx: 8, fill: "none", stroke: "rgba(255,255,255,0.18)", "stroke-width": 1 }, g);
+  var cx = [792, 897, 1002, 1107];
+  for (var i = 0; i < 4; i++) {
+    dibujarMicrofono(g, cx[i], i + 1);
+  }
+}
+
+function tiraCompresor(padre, x, numero) {
+  nodo("rect", { x: x, y: 296, width: 140, height: 88, rx: 8, fill: "rgba(0,0,0,0.08)", stroke: "#a06c3a", "stroke-width": 1.2 }, padre);
+  texto(padre, x + 70, 314, "CANAL " + numero, { tam: 8.5, esp: 1.4 });
+  texto(padre, x + 35, 334, "INPUT", { tam: 7.5, esp: 1.2 });
+  ficha(padre, x + 35, 354, 8.5, "compresorEntrada" + numero, "Procesador Din\u00e1mica Canal " + numero + " Input", "compresor", "entrada");
+  texto(padre, x + 105, 334, "OUTPUT", { tam: 7.5, esp: 1.2 });
+  ficha(padre, x + 105, 354, 8.5, "compresorSalida" + numero, "Procesador Din\u00e1mica Canal " + numero + " Output", "compresor", "salida");
+  texto(padre, x + 70, 376, "", { tam: 6.5, peso: 400, color: "#6b4f2a" });
+}
+
+function armarCompresor(capa) {
+  var g = nodo("g", { id: "grupoCompresor", filter: "url(#sombraEquipo)" }, capa);
+  nodo("rect", { x: 15, y: 270, width: 565, height: 140, rx: 10, fill: "url(#franjaNaranja)", stroke: "#b3793e", "stroke-width": 1.6 }, g);
+  tornillo(g, 32, 340);
+  cartel(g, 46, 302, 132, 62, ["Procesador de", "Se\u00f1al", "(Din\u00e1mica/Compresor)"], 9);
+  tornillo(g, 192, 340);
+  tiraCompresor(g, 206, 1);
+  tiraCompresor(g, 356, 2);
+  tomaElectrica(g, 510, 322);
+  texto(g, 534, 368, "Panel posterior", { tam: 6.5, peso: 400, color: "#6b4f2a" });
+}
+
+function armarReverb(capa) {
+  var g = nodo("g", { id: "grupoReverb", filter: "url(#sombraEquipo)" }, capa);
+  nodo("rect", { x: 600, y: 270, width: 560, height: 140, rx: 10, fill: "url(#azulEfecto)", stroke: "#5d7186", "stroke-width": 1.6 }, g);
+  tornillo(g, 616, 340);
+  cartel(g, 626, 300, 122, 60, ["Procesador de", "Se\u00f1al", "(Reverb)"], 9.5);
+  tornillo(g, 760, 340);
+
+  nodo("rect", { x: 766, y: 288, width: 104, height: 38, rx: 4, fill: "#141a12", stroke: "#3a3a3a", "stroke-width": 1.2 }, g);
+  texto(g, 818, 312, "HALL 2.4s", { fuente: "'JetBrains Mono', monospace", tam: 13, color: "#9BB08F" });
+  perilla(g, 790, 372, 12, "MIX");
+  perilla(g, 846, 372, 12, "DECAY");
+
+  texto(g, 918, 296, "INPUT", { tam: 8.5, esp: 2 });
+  ficha(g, 900, 316, 8.5, "reverbEntradaIzq", "Reverb Input L", "reverb", "entrada");
+  ficha(g, 936, 316, 8.5, "reverbEntradaDer", "Reverb Input R", "reverb", "entrada");
+  texto(g, 898, 337, "L (Mono)", { tam: 7 });
+  texto(g, 940, 337, "R", { tam: 7.5 });
+
+  texto(g, 1030, 296, "OUTPUT", { tam: 8.5, esp: 2 });
+  ficha(g, 1012, 316, 8.5, "reverbSalidaIzq", "Reverb Output L", "reverb", "salida");
+  ficha(g, 1048, 316, 8.5, "reverbSalidaDer", "Reverb Output R", "reverb", "salida");
+  texto(g, 1012, 337, "L", { tam: 7.5 });
+  texto(g, 1048, 337, "R", { tam: 7.5 });
+
+  tomaElectrica(g, 962, 358);
+  texto(g, 1085, 374, "Mix 100% en WET", { tam: 8, esp: 1.4, color: "#31424f" });
+  }
+function llaveFantasma(padre, canal, bx) {
+  var g = nodo("g", { class: "llaveFantasma" }, padre);
+  var cuerpo = nodo("rect", {
+    x: bx - 3, y: 480, width: 60, height: 16, rx: 3,
+    fill: "#3a2a24", stroke: "#7e332e", "stroke-width": 1
+  }, g);
+  var foco = nodo("circle", { cx: bx + 6, cy: 488, r: 3.4, fill: "#4a3a30" }, g);
+  var letra = texto(g, bx + 32, 491.5, "+48V", { tam: 7.5, color: "rgba(246,228,224,0.55)", esp: 0.6 });
+  var t = nodo("title", {}, g);
+  t.textContent = "Phantom Power del canal " + canal;
+  llavesFantasma[canal - 1] = { cuerpo: cuerpo, foco: foco, letra: letra };
+  g.addEventListener("click", function () {
+    tocarFantasma(canal - 1);
+  });
+}
+
+function pintarFantasma(indice) {
+  var llave = llavesFantasma[indice];
+  if (!llave) {
+    return;
+  }
+  var vivo = fantasmas[indice];
+  llave.cuerpo.setAttribute("fill", vivo ? "#B85C50" : "#3a2a24");
+  llave.foco.setAttribute("fill", vivo ? "#F5EBE0" : "#4a3a30");
+  llave.letra.setAttribute("fill", vivo ? "#FDF8F3" : "rgba(246,228,224,0.55)");
+}
+
+function tocarFantasma(indice) {
+  fantasmas[indice] = !fantasmas[indice];
+  pintarFantasma(indice);
+  anotarBitacora((fantasmas[indice] ? "Subi\u00f3" : "Baj\u00f3") + " el Phantom Power del canal " + (indice + 1));
+  var mic = buscarPunto("canal" + (indice + 1) + "MicIn");
+  if (fantasmas[indice]) {
+    ultimoDetalle = mic.tomadoPor
+      ? "+48V arriba en el canal " + (indice + 1) + ": el condensador ya trabaja"
+      : "+48V arriba en el canal " + (indice + 1) + ", pero no hay micr\u00f3fono conectado";
+  } else {
+    ultimoDetalle = mic.tomadoPor
+      ? "+48V abajo en el canal " + (indice + 1) + ": el condensador se queda sin se\u00f1al"
+      : "+48V abajo en el canal " + (indice + 1);
+  }
+  revisarTodo();
+}
+
+function parIzqDer(padre, x1, x2, y, idIzq, idDer, rotulo) {
+  ficha(padre, x1, y, 8, idIzq, rotulo + " L", "consola", idIzq.indexOf("mainMix") === 0 || idIzq.indexOf("ctrlRoom") === 0 ? "salida" : "entrada");
+  ficha(padre, x2, y, 8, idDer, rotulo + " R", "consola", idDer.indexOf("mainMix") === 0 || idDer.indexOf("ctrlRoom") === 0 ? "salida" : "entrada");
+  texto(padre, x1, y + 16, "L", { tam: 7, color: "#f6e4e0" });
+  texto(padre, x2, y + 16, "R", { tam: 7, color: "#f6e4e0" });
+}
+
+function armarConsola(capa) {
+  var g = nodo("g", { id: "grupoConsola", filter: "url(#sombraEquipo)" }, capa);
+  nodo("rect", { x: 15, y: 440, width: 1145, height: 350, rx: 20, fill: "url(#rojoExterno)", stroke: "#8f3d38", "stroke-width": 2 }, g);
+  nodo("rect", { x: 33, y: 453, width: 1109, height: 324, rx: 15, fill: "url(#rojoInterno)", stroke: "#8f3d38", "stroke-width": 1.5 }, g);
+
+  nodo("rect", { x: 48, y: 490, width: 86, height: 206, rx: 10, fill: "rgba(0,0,0,0.07)", stroke: "#7e332e", "stroke-width": 1.3 }, g);
+  texto(g, 91, 505, "2 - Track", { tam: 9 });
+  parIzqDer(g, 72, 110, 523, "dosTrackIzq", "dosTrackDer", "2-Track");
+  texto(g, 91, 555, "External", { tam: 9 });
+  parIzqDer(g, 72, 110, 573, "externalIzq", "externalDer", "External");
+  texto(g, 91, 605, "Main Mix Out", { tam: 8.4 });
+  parIzqDer(g, 72, 110, 623, "mainMixIzq", "mainMixDer", "Main Mix Out");
+  texto(g, 91, 655, "Ctrl Room Out", { tam: 8.4 });
+  parIzqDer(g, 72, 110, 673, "ctrlRoomIzq", "ctrlRoomDer", "Ctrl Room Out");
+
+  nodo("rect", { x: 146, y: 490, width: 270, height: 88, rx: 10, fill: "rgba(0,0,0,0.07)", stroke: "#7e332e", "stroke-width": 1.3 }, g);
+  texto(g, 281, 506, "Aux Returns", { tam: 10 });
+  texto(g, 158, 531, "L", { tam: 7, color: "#f6e4e0" });
+  texto(g, 158, 559, "R", { tam: 7, color: "#f6e4e0" });
+  var i;
+  for (i = 0; i < 8; i++) {
+    var ax = 178 + i * 31;
+    texto(g, ax, 518, "" + (i + 1), { tam: 7, color: "#f6e4e0" });
+    ficha(g, ax, 528, 8, "auxReturnIzq" + (i + 1), "Aux Return " + (i + 1) + " L", "consola", "entrada");
+    ficha(g, ax, 556, 8, "auxReturnDer" + (i + 1), "Aux Return " + (i + 1) + " R", "consola", "entrada");
+  }
+
+  texto(g, 269, 602, "SubGroup Insert", { tam: 10 });
+  for (i = 0; i < 8; i++) {
+    var sx = 165 + i * 31;
+    ficha(g, sx, 622, 8, "subgrupoInsert" + (i + 1), "SubGroup Insert " + (i + 1), "consola", "insert");
+    texto(g, sx, 640, "" + (i + 1), { tam: 7, color: "#f6e4e0" });
+  }
+
+  texto(g, 293, 658, "Aux Sends", { tam: 10 });
+  for (i = 0; i < 6; i++) {
+    var ex = 218 + i * 30;
+    ficha(g, ex, 676, 8, "auxSend" + (i + 1), "Aux Send " + (i + 1), "consola", "salida");
+    texto(g, ex, 694, "" + (i + 1), { tam: 7, color: "#f6e4e0" });
+  }
+
+  var rotulos = ["Rec Out", "Insert", "Line In", "Tape In"];
+  var claves = ["RecOut", "Insert", "LineIn", "TapeIn"];
+  var corrientes = ["salida", "insert", "entrada", "entrada"];
+  var altoFicha = [562, 594, 626, 658];
+  for (var c = 0; c < 8; c++) {
+    var bx = 440 + c * 88;
+    var numero = 8 - c;
+    nodo("rect", { x: bx, y: 502, width: 36, height: 176, rx: 9, fill: "rgba(0,0,0,0.07)", stroke: "#7e332e", "stroke-width": 1.3 }, g);
+    var cx = bx + 18;
+    nodo("rect", { x: bx - 3, y: 460, width: 60, height: 15, rx: 3, fill: "rgba(0,0,0,0.16)", stroke: "#7e332e", "stroke-width": 1 }, g);
+    texto(g, bx + 27, 471, "Canal " + numero, { tam: 8.8, color: "#f6e4e0", esp: 0.4 });
+    llaveFantasma(g, numero, bx);
+    fichaCanon(g, cx, 520, "canal" + numero + "MicIn", "Canal " + numero + " Mic In", "consola", "entrada");
+    texto(g, bx + 42, 523, "Mic In", { tam: 8.4, ancla: "start" });
+    for (var f = 0; f < 4; f++) {
+      ficha(g, cx, altoFicha[f], 8, "canal" + numero + claves[f], "Canal " + numero + " " + rotulos[f], "consola", corrientes[f]);
+      texto(g, bx + 42, altoFicha[f] + 3, rotulos[f], { tam: 8.4, ancla: "start" });
+    }
+  }
+
+  tomaElectrica(g, 60, 712);
+  botonPower(g, "consola", 84, 762, "POWER", "#f6e4e0");
+  tornillo(g, 138, 730);
+  cartel(g, 152, 706, 118, 48, ["Consola Anal\u00f3gica", "de Estudio"], 10);
+  tornillo(g, 284, 730);
+}
+
+function armarGrabador(capa) {
+  var g = nodo("g", { id: "grupoInterfaz", filter: "url(#sombraEquipo)" }, capa);
+  nodo("rect", { x: 15, y: 810, width: 1145, height: 135, rx: 12, fill: "url(#franjaVerde)", stroke: "#6f8f55", "stroke-width": 1.8 }, g);
+  tomaElectrica(g, 30, 860);
+  tornillo(g, 96, 877);
+  cartel(g, 110, 852, 106, 50, ["Dispositivo de", "Grabaci\u00f3n sin", "Soporte"], 9.5);
+  tornillo(g, 232, 877);
+  botonPower(g, "grabador", 54, 912, "POWER", "#3f5230");
+  puertoUsb(g, 248, 861, "usbGrabador", "USB del Dispositivo de Grabaci\u00f3n", "grabador");
+  texto(g, 300, 856, "OUTPUTS", { tam: 9, esp: 2.4, ancla: "start" });
+  texto(g, 300, 912, "INPUTS", { tam: 9, esp: 2.4, ancla: "start" });
+  var i;
+  for (i = 0; i < 8; i++) {
+    var x = 390 + i * 90;
+    var numero = 8 - i;
+    texto(g, x, 840, "" + numero, { tam: 8.5, color: "#3f5230" });
+    ficha(g, x, 856, 8.5, "salidaGrabador" + numero, "Rec Device Out " + numero, "grabador", "salida");
+    texto(g, x, 896, "" + numero, { tam: 8.5, color: "#3f5230" });
+    ficha(g, x, 912, 8.5, "entradaGrabador" + numero, "Rec Device In " + numero, "grabador", "entrada");
+  }
+}
+
+function armarComputadora(capa) {
+  var g = nodo("g", { id: "grupoComputadora", filter: "url(#sombraEquipo)" }, capa);
+  nodo("rect", { x: 300, y: 975, width: 74, height: 182, rx: 7, fill: "url(#grisTorre)", stroke: "#5a5a5a", "stroke-width": 1.6 }, g);
+  nodo("rect", { x: 312, y: 990, width: 50, height: 8, rx: 2, fill: "#6f6f6f", stroke: "#4a4a4a", "stroke-width": 0.8 }, g);
+  puertoUsb(g, 326, 1022, "usbTorre", "USB de la computadora", "computadora");
+  botonPower(g, "computadora", 337, 1076, "POWER", "#4a4a4a");
+  nodo("circle", { cx: 337, cy: 1104, r: 4, fill: "#8a8a8a", stroke: "#5a5a5a", "stroke-width": 1.2 }, g);
+
+  nodo("path", { d: "M 417 1144 L 495 1144 L 478 1114 L 434 1114 Z", fill: "url(#grisTorre)", stroke: "#6a6a6a", "stroke-width": 1.4 }, g);
+  nodo("rect", { x: 442, y: 1096, width: 28, height: 20, fill: "#b3b3b3", stroke: "#6a6a6a", "stroke-width": 1.2 }, g);
+  nodo("rect", { x: 383, y: 978, width: 146, height: 120, rx: 9, fill: "url(#grisTorre)", stroke: "#5a5a5a", "stroke-width": 1.6 }, g);
+  nodo("rect", { x: 396, y: 990, width: 120, height: 95, rx: 3, fill: "url(#pantallaAzul)", stroke: "#3a3a3a", "stroke-width": 1.2 }, g);
+  texto(g, 456, 1050, "DAW", { fuente: "'JetBrains Mono', monospace", tam: 34, peso: 700, color: "#101010" });
+
+  nodo("path", { d: "M 533 1108 Q 515 1094 503 1108", fill: "none", stroke: "#8a8a8a", "stroke-width": 1.6 }, g);
+  nodo("ellipse", { cx: 547, cy: 1112, rx: 15, ry: 10, fill: "#e3e3e3", stroke: "#7d7d7d", "stroke-width": 1.3 }, g);
+  nodo("line", { x1: 547, y1: 1102, x2: 547, y2: 1108, stroke: "#7d7d7d", "stroke-width": 1 }, g);
+}
+function muestraFicha(padre, x, y, tipo, color) {
+  var g = nodo("g", { transform: "translate(" + x + "," + y + ")" }, padre);
+  if (tipo === "usb") {
+    nodo("rect", { x: 0, y: -4.5, width: 14, height: 9, rx: 2, fill: color, stroke: "#2b2b2b", "stroke-width": 0.9 }, g);
+    nodo("rect", { x: -11, y: -3.5, width: 11, height: 7, rx: 1, fill: "url(#metalClaro)", stroke: "#4a4a4a", "stroke-width": 1 }, g);
+    nodo("rect", { x: -8.5, y: -1.5, width: 5, height: 3, fill: "#141414" }, g);
+    return;
+  }
+  if (tipo === "xlr3") {
+    nodo("rect", { x: 0, y: -5, width: 14, height: 10, rx: 2, fill: color, stroke: "#2b2b2b", "stroke-width": 0.9 }, g);
+    nodo("rect", { x: -13, y: -6, width: 13, height: 12, rx: 3, fill: "url(#metalFicha)", stroke: "#2b2b2b", "stroke-width": 1.1 }, g);
+    nodo("circle", { cx: -8.5, cy: -2, r: 1.5, fill: "#181818" }, g);
+    nodo("circle", { cx: -8.5, cy: 2, r: 1.5, fill: "#181818" }, g);
+    nodo("circle", { cx: -4.5, cy: 0, r: 1.5, fill: "#181818" }, g);
+    return;
+  }
+  nodo("rect", { x: 0, y: -4, width: 14, height: 8, rx: 2, fill: color, stroke: "#2b2b2b", "stroke-width": 0.9 }, g);
+  nodo("rect", { x: -11, y: -2.4, width: 11, height: 4.8, rx: 1.6, fill: "url(#metalFicha)", stroke: "#2b2b2b", "stroke-width": 0.9 }, g);
+  nodo("line", { x1: -7.5, y1: -2.4, x2: -7.5, y2: 2.4, stroke: "#3a3a3a", "stroke-width": 0.9 }, g);
+  nodo("line", { x1: -4.5, y1: -2.4, x2: -4.5, y2: 2.4, stroke: "#3a3a3a", "stroke-width": 0.9 }, g);
+}
+
+function armarLeyenda(capa) {
+  var g = nodo("g", { id: "grupoLeyenda", filter: "url(#sombraEquipo)" }, capa);
+  nodo("rect", { x: 1590, y: 8, width: 440, height: 222, rx: 10, fill: "url(#cremaPanel)", stroke: "#cbb79c", "stroke-width": 1.4 }, g);
+  texto(g, 1810, 34, "TIPOS DE CONECTORES", { tam: 10, esp: 2, color: "#8B6F47" });
+  nodo("line", { x1: 1610, y1: 44, x2: 2010, y2: 44, stroke: "#d9c8b0", "stroke-width": 1 }, g);
+  var lista = [
+    ["trs", "Plug TRS", "Env\u00edos, retornos, inserts, tape y monitoreo"],
+    ["xlr3", "XLR3", "Micr\u00f3fono al preamplificador de la consola"],
+    ["usb", "USB", "De la Computadora (DAW) hacia el Disp. de grabacion"],
+    ["trs", "Cable Y", "Insert: send y return en un solo conector"]
+  ];
+  for (var i = 0; i < lista.length; i++) {
+    var y = 72 + i * 32;
+    muestraFicha(g, 1628, y, lista[i][0], tintaCable);
+    texto(g, 1660, y + 3.5, lista[i][1], { tam: 9.5, ancla: "start", color: "#2C2416" });
+    texto(g, 1740, y + 3.5, lista[i][2], { tam: 8.5, ancla: "start", peso: 400, color: "#7d6a4d" });
+  }
+  nodo("line", { x1: 1610, y1: 190, x2: 2010, y2: 190, stroke: "#d9c8b0", "stroke-width": 1 }, g);
+  texto(g, 1810, 208, "El monitoreo es activo: no hay etapa de amplificacion de potencia.", { tam: 8.5, peso: 400, color: "#7d6a4d" });
+  nodo("rect", { x: 1590, y: 255, width: 440, height: 165, rx: 10, fill: "url(#cremaPanel)", stroke: "#cbb79c", "stroke-width": 1.4 }, g);
+  texto(g, 1810, 281, "C\u00d3MO SE REALIZA UNA CONEXI\u00d3N", { tam: 10, esp: 2, color: "#8B6F47" });
+  nodo("line", { x1: 1610, y1: 291, x2: 2010, y2: 291, stroke: "#d9c8b0", "stroke-width": 1 }, g);
+  var pasos = [
+    "Agarr\u00e1 un extremo del cable y arrastrala hasta el dispositivo.",
+    "Los conectores compatibles se marcan con un anillo verde.",
+    "Luego agarr\u00e1 el otro extremo para liberar ese conector.",
+    "Los puntos verdes que viajan son se\u00f1al real circulando.",
+    "Sin conexi\u00f3n correcta no hay se\u00f1al que mostrar."
+  ];
+  for (var p = 0; p < pasos.length; p++) {
+    texto(g, 1626, 313 + p * 21, "\u00b7", { tam: 12, ancla: "start", color: "#B85C50" });
+    texto(g, 1640, 313 + p * 21, pasos[p], { tam: 8.5, ancla: "start", peso: 400, color: "#7d6a4d" });
+  }
+}
+
+function armarDiagnostico(capa) {
+  var g = nodo("g", { id: "grupoDiagnostico", filter: "url(#sombraEquipo)" }, capa);
+  nodo("rect", { x: 1590, y: 445, width: 440, height: 355, rx: 10, fill: "url(#bandejaOscura)", stroke: "#171208", "stroke-width": 1.6 }, g);
+  texto(g, 1810, 471, "DIAGN\u00d3STICO", { tam: 10, esp: 2, color: "#e6d7c2" });
+  nodo("line", { x1: 1610, y1: 481, x2: 2010, y2: 481, stroke: "rgba(230,215,194,0.25)", "stroke-width": 1 }, g);
+  var lista = [
+    ["monitoreo", "Monitoreo", "Control Room Out al sistema de monitoreo"],
+    ["reproduccion", "Reproducci\u00f3n de se\u00f1al", "Rec Device Out a Tape In de la consola"],
+    ["usb", "Conexi\u00f3n USB", "Computadora al dispositivo de grabaci\u00f3n"],
+    ["paralelo", "Proceso en paralelo", "Reverb por Aux 1, retorno a Line In de canales 7 y 8"],
+    ["serie", "Proceso en serie", "Procesador de din\u00e1mica a canales 1 y 4 por Insert con cable Y"],
+    ["encendido", "Cadena de encendido", "Compu, grabaci\u00f3n, consola, monitoreo y reci\u00e9n el nivel"],
+    ["apagado", "Cadena de apagado", "Nivel a cero, monitoreo, consola, grabaci\u00f3n y compu"]
+  ];
+  for (var i = 0; i < lista.length; i++) {
+    var y = 511 + i * 40;
+    nodo("rect", { x: 1608, y: y - 15, width: 404, height: 34, rx: 5, fill: "rgba(255,255,255,0.035)" }, g);
+    nodo("circle", { cx: 1630, cy: y, r: 9.5, fill: "rgba(0,0,0,0.5)", stroke: "#0f0b05", "stroke-width": 1.4 }, g);
+    var led = nodo("circle", { cx: 1630, cy: y, r: 5.6, fill: "#3a3a32" }, g);
+    var halo = nodo("circle", { cx: 1630, cy: y, r: 10, fill: "none", stroke: "#3a3a32", "stroke-width": 2, opacity: 0 }, g);
+    var etiqueta = texto(g, 1652, y - 2, lista[i][1], { tam: 9.5, ancla: "start", color: "rgba(230,215,194,0.55)" });
+    var detalle = texto(g, 1652, y + 10, lista[i][2], { tam: 8, ancla: "start", peso: 400, color: "#9BB08F" });
+    detalle.setAttribute("opacity", 0);
+    var cuenta = texto(g, 2004, y + 2, "", { tam: 9, ancla: "end", fuente: "'JetBrains Mono', monospace", color: "rgba(230,215,194,0.5)" });
+    lucesDiagnostico[lista[i][0]] = { led: led, halo: halo, etiqueta: etiqueta, detalle: detalle, cuenta: cuenta };
+  }
+}
+
+function prenderLuz(clave, encendida, marca) {
+  var luz = lucesDiagnostico[clave];
+  if (!luz) {
+    return;
+  }
+  luz.led.setAttribute("fill", encendida ? "#9BB08F" : "#3a3a32");
+  luz.halo.setAttribute("stroke", "#9BB08F");
+  luz.halo.setAttribute("opacity", encendida ? 0.42 : 0);
+  luz.etiqueta.setAttribute("fill", encendida ? "#f1e6d4" : "rgba(230,215,194,0.55)");
+  luz.detalle.setAttribute("opacity", encendida ? 1 : 0);
+  luz.cuenta.textContent = marca || "";
+  luz.cuenta.setAttribute("fill", encendida ? "#9BB08F" : "rgba(230,215,194,0.5)");
+}
+
+function armarSecuencia(capa) {
+  var g = nodo("g", { id: "grupoSecuencia", filter: "url(#sombraEquipo)" }, capa);
+  nodo("rect", { x: 1590, y: 825, width: 440, height: 262, rx: 10, fill: "url(#bandejaOscura)", stroke: "#171208", "stroke-width": 1.6 }, g);
+  texto(g, 1810, 851, "SECUENCIA DE ENCENDIDO", { tam: 10, esp: 2, color: "#e6d7c2" });
+  nodo("line", { x1: 1610, y1: 861, x2: 2010, y2: 861, stroke: "rgba(230,215,194,0.25)", "stroke-width": 1 }, g);
+  texto(g, 1634, 881, "ON", { tam: 7.5, esp: 1, color: "rgba(230,215,194,0.5)" });
+  texto(g, 1936, 881, "OFF", { tam: 7.5, esp: 1, color: "rgba(230,215,194,0.5)" });
+  var rotulos = {
+    computadora: "Computadora",
+    grabador: "Dispositivo de Grabaci\u00f3n",
+    consola: "Consola Anal\u00f3gica",
+    monitores: "Sistema de Monitoreo",
+    nivel: "Nivel del monitoreo"
+  };
+  for (var i = 0; i < ordenEncendido.length; i++) {
+    var grupo = ordenEncendido[i];
+    var y = 900 + i * 31;
+    nodo("rect", { x: 1608, y: y - 12, width: 404, height: 26, rx: 5, fill: "rgba(255,255,255,0.035)" }, g);
+    nodo("circle", { cx: 1634, cy: y, r: 9, fill: "rgba(0,0,0,0.45)", stroke: "#0f0b05", "stroke-width": 1.2 }, g);
+    texto(g, 1634, y + 3.5, "" + (i + 1), { tam: 9, color: "#9BB08F" });
+    texto(g, 1656, y + 3.5, rotulos[grupo], { tam: 9.5, ancla: "start", color: "rgba(230,215,194,0.72)" });
+    nodo("circle", { cx: 1936, cy: y, r: 9, fill: "rgba(0,0,0,0.45)", stroke: "#0f0b05", "stroke-width": 1.2 }, g);
+    texto(g, 1936, y + 3.5, "" + (ordenEncendido.length - i), { tam: 9, color: "#B85C50" });
+    nodo("circle", { cx: 1990, cy: y, r: 8.5, fill: "rgba(0,0,0,0.5)", stroke: "#0f0b05", "stroke-width": 1.3 }, g);
+    var foco = nodo("circle", { cx: 1990, cy: y, r: 5, fill: "#3a3a32" }, g);
+    var reloj = texto(g, 1908, y + 3.5, "", { tam: 8, ancla: "end", fuente: "'JetBrains Mono', monospace", color: "rgba(230,215,194,0.45)" });
+    lucesPower[grupo + "Fila"] = { foco: foco, reloj: reloj };
+  }
+  nodo("line", { x1: 1610, y1: 1057, x2: 2010, y2: 1057, stroke: "rgba(230,215,194,0.25)", "stroke-width": 1 }, g);
+  lucesPower.dictamen = texto(g, 1810, 1074, "Todo apagado", { tam: 8.5, peso: 400, color: "rgba(230,215,194,0.5)" });
+}
+
+function refrescarSecuencia() {
+  var i;
+  for (i = 0; i < ordenEncendido.length; i++) {
+    var grupo = ordenEncendido[i];
+    var fila = lucesPower[grupo + "Fila"];
+    if (!fila) {
+      continue;
+    }
+    var vivo = grupoEncendido(grupo);
+    fila.foco.setAttribute("fill", vivo ? "#9BB08F" : "#3a3a32");
+    var marca = vivo ? marcaEncendido[grupo] : marcaApagado[grupo];
+    fila.reloj.textContent = marca ? "paso " + marca : "";
+  }
+  if (!lucesPower.dictamen) {
+    return;
+  }
+  var prendidos = 0;
+  for (i = 0; i < ordenEncendido.length; i++) {
+    if (grupoEncendido(ordenEncendido[i])) {
+      prendidos = prendidos + 1;
+    }
+  }
+  var frase = "";
+  var tono = "rgba(230,215,194,0.5)";
+  if (prendidos === ordenEncendido.length) {
+    if (cadenaPowerLista("encendido")) {
+      frase = "Encendido completo y en orden";
+      tono = "#9BB08F";
+    } else {
+      frase = "Todo encendido, pero fuera de orden";
+      tono = "#D9705F";
+    }
+  } else if (prendidos === 0) {
+    if (cadenaPowerLista("apagado")) {
+      frase = "Apagado completo y en orden";
+      tono = "#9BB08F";
+    } else {
+      frase = "Todo apagado";
+    }
+  } else {
+    frase = prendidos + " de " + ordenEncendido.length + " pasos hechos";
+  }
+  lucesPower.dictamen.textContent = frase;
+  lucesPower.dictamen.setAttribute("fill", tono);
+  lucesPower.dictamen.setAttribute("font-weight", tono === "rgba(230,215,194,0.5)" ? 400 : 700);
+}
+
+function cadenaPowerLista(modo) {
+  var orden = modo === "encendido" ? ordenEncendido : ordenApagado;
+  var marcas = modo === "encendido" ? marcaEncendido : marcaApagado;
+  var i;
+  for (i = 0; i < orden.length; i++) {
+    if (grupoEncendido(orden[i]) !== (modo === "encendido")) {
+      return false;
+    }
+    if (!marcas[orden[i]]) {
+      return false;
+    }
+  }
+  for (i = 1; i < orden.length; i++) {
+    if (marcas[orden[i]] < marcas[orden[i - 1]]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function pasosPowerFuera(modo) {
+  var orden = modo === "encendido" ? ordenEncendido : ordenApagado;
+  var marcas = modo === "encendido" ? marcaEncendido : marcaApagado;
+  var fallas = [];
+  var i;
+  for (i = 0; i < orden.length; i++) {
+    if (grupoEncendido(orden[i]) !== (modo === "encendido")) {
+      fallas.push((modo === "encendido" ? "Falta encender " : "Falta apagar ") + nombresPower[orden[i]]);
+    }
+  }
+  if (fallas.length) {
+    return fallas;
+  }
+  for (i = 1; i < orden.length; i++) {
+    if (marcas[orden[i]] < marcas[orden[i - 1]]) {
+      fallas.push(nombresPower[orden[i]] + " se movi\u00f3 antes que " + nombresPower[orden[i - 1]]);
+    }
+  }
+  return fallas;
+}
+
+function correrCadenaPower(modo) {
+  var orden = modo === "encendido" ? ordenEncendido : ordenApagado;
+  var claves = {
+    computadora: ["computadora"], grabador: ["grabador"],
+    consola: ["consola"], monitores: ["monitorIzq", "monitorDer"]
+  };
+  var i;
+  var j;
+  for (i = 0; i < orden.length; i++) {
+    if (orden[i] === "nivel") {
+      moverNivel("monitorIzq", modo === "encendido" ? 7 : 0);
+      moverNivel("monitorDer", modo === "encendido" ? 7 : 0);
+      continue;
+    }
+    var lista = claves[orden[i]];
+    for (j = 0; j < lista.length; j++) {
+      if (estadoPower[lista[j]] !== (modo === "encendido")) {
+        tocarPower(lista[j]);
+      }
+    }
+  }
+}
+
+function clavija(padre, cx, cy) {
+  nodo("circle", { cx: cx, cy: cy, r: 5.5, fill: "#6b4c33", stroke: "#3f2c1c", "stroke-width": 1.2 }, padre);
+  nodo("circle", { cx: cx - 1.6, cy: cy - 1.8, r: 1.6, fill: "rgba(253,248,243,0.4)" }, padre);
+}
+
+function armarRack(capa) {
+  var g = nodo("g", { id: "grupoRack", filter: "url(#sombraRack)" }, capa);
+  nodo("rect", { x: 1180, y: 92, width: 390, height: 738, rx: 14, fill: "url(#maderaRack)", stroke: "#5f4530", "stroke-width": 2 }, g);
+  nodo("rect", { x: 1192, y: 104, width: 366, height: 714, rx: 10, fill: "none", stroke: "rgba(253,248,243,0.3)", "stroke-width": 1.2 }, g);
+  texto(g, 1375, 128, "PANEL DE CABLES", { tam: 11, esp: 1.6, color: "#FDF8F3" });
+  return g;
+}
+
+function rotuloSeccion(padre, y, titulo) {
+  texto(padre, 1375, y, titulo, { tam: 9.5, esp: 2.2, color: "rgba(253,248,243,0.82)" });
+  nodo("line", { x1: 1206, y1: y + 9, x2: 1544, y2: y + 9, stroke: "rgba(253,248,243,0.3)", "stroke-width": 1 }, padre);
+}
+function controlesTramo(ax, ay, bx, by, cuelgue) {
+  var dx = bx - ax;
+  var dy = by - ay;
+  var tramo = Math.sqrt(dx * dx + dy * dy);
+  var holgura = 30 + tramo * 0.09;
+  if (holgura < 20) {
+    holgura = 20;
+  }
+  if (holgura > cuelgue) {
+    holgura = cuelgue;
+  }
+  return {
+    c1x: ax + dx * 0.3,
+    c1y: ay + holgura,
+    c2x: bx - dx * 0.3,
+    c2y: by + holgura
+  };
+}
+
+function trazoTramo(ax, ay, bx, by, k) {
+  return "M " + ax.toFixed(1) + " " + ay.toFixed(1) +
+         " C " + k.c1x.toFixed(1) + " " + k.c1y.toFixed(1) +
+         ", " + k.c2x.toFixed(1) + " " + k.c2y.toFixed(1) +
+         ", " + bx.toFixed(1) + " " + by.toFixed(1);
+}
+
+function anguloEntre(px, py, cx, cy) {
+  return Math.atan2(cy - py, cx - px) * 180 / Math.PI;
+}
+
+function nudoDelY(cable) {
+  var mx = (cable.b.x + cable.c.x) / 2;
+  var my = (cable.b.y + cable.c.y) / 2;
+  return { x: (cable.a.x + mx) / 2, y: (cable.a.y + my) / 2 + 20 };
+}
+
+function geometriaCable(cable) {
+  if (!cable.esY) {
+    var k = controlesTramo(cable.a.x, cable.a.y, cable.b.x, cable.b.y, cable.cuelgue);
+    return {
+      trazo: trazoTramo(cable.a.x, cable.a.y, cable.b.x, cable.b.y, k),
+      anguloA: anguloEntre(cable.a.x, cable.a.y, k.c1x, k.c1y),
+      anguloB: anguloEntre(cable.b.x, cable.b.y, k.c2x, k.c2y)
+    };
+  }
+  var n = nudoDelY(cable);
+  var ka = controlesTramo(cable.a.x, cable.a.y, n.x, n.y, cable.cuelgue);
+  var kb = controlesTramo(n.x, n.y, cable.b.x, cable.b.y, cable.cuelgue);
+  var kc = controlesTramo(n.x, n.y, cable.c.x, cable.c.y, cable.cuelgue);
+  return {
+    trazo: trazoTramo(cable.a.x, cable.a.y, n.x, n.y, ka) + " " +
+           trazoTramo(n.x, n.y, cable.b.x, cable.b.y, kb) + " " +
+           trazoTramo(n.x, n.y, cable.c.x, cable.c.y, kc),
+    nudo: n,
+    anguloA: anguloEntre(cable.a.x, cable.a.y, ka.c1x, ka.c1y),
+    anguloB: anguloEntre(cable.b.x, cable.b.y, kb.c2x, kb.c2y),
+    anguloC: anguloEntre(cable.c.x, cable.c.y, kc.c2x, kc.c2y)
+  };
+}
+
+function dibujarPunta(padre, tipo, letra) {
+  var g = nodo("g", { class: "puntaCable" }, padre);
+  nodo("circle", { cx: 0, cy: 0, r: 15, fill: "transparent" }, g);
+  if (tipo === "usb") {
+    nodo("rect", { x: -1, y: -4.5, width: 12, height: 9, rx: 2, fill: tintaCable, stroke: "#2b2b2b", "stroke-width": 0.9 }, g);
+    nodo("rect", { x: -11, y: -3.5, width: 10.5, height: 7, rx: 1, fill: "url(#metalClaro)", stroke: "#4a4a4a", "stroke-width": 1 }, g);
+    nodo("rect", { x: -8.5, y: -1.5, width: 5, height: 3, fill: "#141414" }, g);
+    return g;
+  }
+  if (tipo === "xlr3") {
+    nodo("rect", { x: -1, y: -5, width: 12, height: 10, rx: 2, fill: tintaCable, stroke: "#2b2b2b", "stroke-width": 0.9 }, g);
+    nodo("rect", { x: -13, y: -6, width: 12.5, height: 12, rx: 3, fill: "url(#metalFicha)", stroke: "#2b2b2b", "stroke-width": 1.1 }, g);
+    nodo("circle", { cx: -9, cy: -2, r: 1.4, fill: "#181818" }, g);
+    nodo("circle", { cx: -9, cy: 2, r: 1.4, fill: "#181818" }, g);
+    nodo("circle", { cx: -5, cy: 0, r: 1.4, fill: "#181818" }, g);
+    return g;
+  }
+  nodo("rect", { x: -1, y: -4, width: 12, height: 8, rx: 2, fill: tintaCable, stroke: "#2b2b2b", "stroke-width": 0.9 }, g);
+  nodo("rect", { x: -11, y: -2.4, width: 10.5, height: 4.8, rx: 1.6, fill: "url(#metalFicha)", stroke: "#2b2b2b", "stroke-width": 0.9 }, g);
+  nodo("line", { x1: -7.5, y1: -2.4, x2: -7.5, y2: 2.4, stroke: "#3a3a3a", "stroke-width": 0.9 }, g);
+  nodo("line", { x1: -4.5, y1: -2.4, x2: -4.5, y2: 2.4, stroke: "#3a3a3a", "stroke-width": 0.9 }, g);
+  if (letra) {
+    nodo("rect", { x: 1, y: -9.5, width: 14, height: 9, rx: 2, fill: "#f2ece2", stroke: "#2b2b2b", "stroke-width": 0.7 }, g);
+    texto(g, 8, -2.6, letra, { tam: 6.5, color: "#2C2416" });
+  }
+  return g;
+}
+
+function aCoordenadasLienzo(evento) {
+  var m = lienzo.getScreenCTM().inverse();
+  var p = lienzo.createSVGPoint();
+  p.x = evento.clientX;
+  p.y = evento.clientY;
+  return p.matrixTransform(m);
+}
+
+function liberarPunta(cable, lado) {
+  var extremo = cable[lado];
+  if (extremo.punto) {
+    extremo.punto.tomadoPor = null;
+    extremo.punto = null;
+  }
+}
+
+function marcarCandidatos(cable) {
+  var capa = document.getElementById("capaRealces");
+  for (var i = 0; i < puntosConexion.length; i++) {
+    var p = puntosConexion[i];
+    if (p.tomadoPor || p.tipo !== cable.tipo) {
+      continue;
+    }
+    nodo("circle", {
+      cx: p.x,
+      cy: p.y,
+      r: p.tipo === "xlr3" ? 20 : 13.5,
+      fill: "none",
+      stroke: "#9BB08F",
+      "stroke-width": 2.6,
+      "pointer-events": "none"
+    }, capa);
+  }
+}
+
+function limpiarCandidatos() {
+  var capa = document.getElementById("capaRealces");
+  while (capa.firstChild) {
+    capa.removeChild(capa.firstChild);
+  }
+}
+
+function puntoCercano(cable, x, y) {
+  var mejor = null;
+  var mejorDist = 26;
+  for (var i = 0; i < puntosConexion.length; i++) {
+    var p = puntosConexion[i];
+    if (p.tomadoPor || p.tipo !== cable.tipo) {
+      continue;
+    }
+    var dx = p.x - x;
+    var dy = p.y - y;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    if (d < mejorDist) {
+      mejorDist = d;
+      mejor = p;
+    }
+  }
+  return mejor;
+}
+
+function volverAlReposo(cable, lado) {
+  var destino = cable.reposo[lado];
+  cable[lado].x = destino.x;
+  cable[lado].y = destino.y;
+}
+
+function enlazarPunta(cable, lado, elemento) {
+  elemento.addEventListener("pointerdown", function (evento) {
+    evento.preventDefault();
+    evento.stopPropagation();
+    apagarFlujo();
+    elemento.classList.add("agarrada");
+    avisarHotPlug(cable, lado);
+    liberarPunta(cable, lado);
+    arrastre = { cable: cable, lado: lado, elemento: elemento };
+    marcarCandidatos(cable);
+    var pos = aCoordenadasLienzo(evento);
+    cable[lado].x = pos.x;
+    cable[lado].y = pos.y;
+    refrescarCables();
+    revisarTodo();
+    if (elemento.setPointerCapture) {
+      elemento.setPointerCapture(evento.pointerId);
+    }
+  });
+}
+
+function avisarHotPlug(cable, lado) {
+  if (cable.tipo !== "xlr3" || !cable[lado].punto) {
+    return;
+  }
+  var p = cable[lado].punto;
+  if (p.equipo !== "consola") {
+    return;
+  }
+  var canal = parseInt(p.id.replace("canal", ""), 10);
+  if (canal && fantasmas[canal - 1]) {
+    ultimoDetalle = "Sacaste el XLR3 del canal " + canal + " con +48V arriba: eso larga un golpe fuerte al monitoreo. Baj\u00e1 el Phantom Power antes de desconectar.";
+    return;
+  }
+  ultimoDetalle = "";
+}
+
+function nacerCable(capa, receta) {
+  var sombras = document.getElementById("capaSombrasCables");
+  var cable = {
+    id: receta.id,
+    tipo: receta.tipo,
+    rotulo: receta.rotulo,
+    cuelgue: receta.cuelgue,
+    esY: receta.esY === true,
+    extremos: receta.esY ? ["a", "b", "c"] : ["a", "b"],
+    a: { x: receta.reposo.a.x, y: receta.reposo.a.y, punto: null },
+    b: { x: receta.reposo.b.x, y: receta.reposo.b.y, punto: null },
+    reposo: receta.reposo
+  };
+  if (cable.esY) {
+    cable.c = { x: receta.reposo.c.x, y: receta.reposo.c.y, punto: null };
+  }
+  cable.sombraAncha = nodo("path", {
+    fill: "none", stroke: "rgba(44,36,22,0.11)", "stroke-width": 10,
+    "stroke-linecap": "round", transform: "translate(6,10)"
+  }, sombras);
+  cable.sombraCorta = nodo("path", {
+    fill: "none", stroke: "rgba(44,36,22,0.22)", "stroke-width": 6,
+    "stroke-linecap": "round", transform: "translate(4,7)"
+  }, sombras);
+  cable.fondo = nodo("path", {
+    fill: "none", stroke: "#0f0c06", "stroke-width": 5.8, "stroke-linecap": "round"
+  }, capa);
+  cable.trazo = nodo("path", {
+    fill: "none", stroke: tintaCable, "stroke-width": 4.6, "stroke-linecap": "round"
+  }, capa);
+  cable.brillo = nodo("path", {
+    fill: "none", stroke: "rgba(255,255,255,0.3)", "stroke-width": 1.4,
+    "stroke-linecap": "round", transform: "translate(-0.4,-1.4)"
+  }, capa);
+  cable.chispa = nodo("path", {
+    fill: "none", stroke: "#9BB08F", "stroke-width": 2.8, "stroke-linecap": "round",
+    "stroke-dasharray": "4 40", class: "chispa"
+  }, capa);
+  cable.pulso = nodo("path", {
+    fill: "none", stroke: "#F5EBE0", "stroke-width": 3, "stroke-linecap": "round",
+    "stroke-dasharray": "12 32", opacity: 0, class: "pulso"
+  }, capa);
+  if (cable.esY) {
+    cable.nudo = nodo("circle", { r: 6, fill: "#1a150d", stroke: "#0f0c06", "stroke-width": 1.2 }, capa);
+  }
+  cable.nodoA = dibujarPunta(capa, cable.tipo, receta.esY ? "INS" : null);
+  cable.nodoB = dibujarPunta(capa, cable.tipo, receta.esY ? "SND" : null);
+  enlazarPunta(cable, "a", cable.nodoA);
+  enlazarPunta(cable, "b", cable.nodoB);
+  if (cable.esY) {
+    cable.nodoC = dibujarPunta(capa, cable.tipo, "RTN");
+    enlazarPunta(cable, "c", cable.nodoC);
+  }
+  cables.push(cable);
+}
+
+function armarCables(capa) {
+  var rack = document.getElementById("grupoRack");
+  var colIzq = [1217, 1307, 1397, 1487];
+  var colDer = [1263, 1353, 1443, 1533];
+  var i;
+  var col;
+  var fila;
+  var centro;
+
+  rotuloSeccion(rack, 150, "PLUG TRS");
+  var filasTrs = [190, 285, 380, 475];
+  for (i = 0; i < 16; i++) {
+    col = i % 4;
+    fila = filasTrs[Math.floor(i / 4)];
+    centro = (colIzq[col] + colDer[col]) / 2;
+    texto(rack, centro, fila - 18, "TRS " + (i + 1), { tam: 8, color: "#FDF8F3" });
+    clavija(rack, colIzq[col], fila);
+    clavija(rack, colDer[col], fila);
+    nacerCable(capa, {
+      id: "trs" + (i + 1),
+      tipo: "trs",
+      rotulo: "Plug TRS " + (i + 1),
+      cuelgue: 46,
+      reposo: { a: { x: colIzq[col], y: fila }, b: { x: colDer[col], y: fila } }
+    });
+  }
+
+  rotuloSeccion(rack, 533, "XLR3");
+  for (i = 0; i < 4; i++) {
+    centro = (colIzq[i] + colDer[i]) / 2;
+    texto(rack, centro, 555, "XLR3 " + (i + 1), { tam: 8, color: "#FDF8F3" });
+    clavija(rack, colIzq[i], 573);
+    clavija(rack, colDer[i], 573);
+    nacerCable(capa, {
+      id: "cableXlr" + (i + 1),
+      tipo: "xlr3",
+      rotulo: "XLR3 " + (i + 1),
+      cuelgue: 46,
+      reposo: { a: { x: colIzq[i], y: 573 }, b: { x: colDer[i], y: 573 } }
+    });
+  }
+
+  rotuloSeccion(rack, 631, "CABLE Y PARA INSERT");
+  for (i = 0; i < 2; i++) {
+    centro = (colIzq[i * 2] + colDer[i * 2 + 1]) / 2;
+    texto(rack, centro, 653, "Cable Y " + (i + 1), { tam: 8, color: "#FDF8F3" });
+    clavija(rack, centro - 40, 671);
+    clavija(rack, centro + 4, 671);
+    clavija(rack, centro + 40, 671);
+    nacerCable(capa, {
+      id: "insertY" + (i + 1),
+      tipo: "trs",
+      rotulo: "Cable Y " + (i + 1),
+      cuelgue: 38,
+      esY: true,
+      reposo: {
+        a: { x: centro - 40, y: 671 },
+        b: { x: centro + 4, y: 671 },
+        c: { x: centro + 40, y: 671 }
+      }
+    });
+  }
+
+  rotuloSeccion(rack, 729, "USB");
+  centro = (colIzq[0] + colDer[0]) / 2;
+  texto(rack, centro, 751, "USB 1", { tam: 8, color: "#FDF8F3" });
+  clavija(rack, colIzq[0], 769);
+  clavija(rack, colDer[0], 769);
+  nacerCable(capa, {
+    id: "usbUno",
+    tipo: "usb",
+    rotulo: "USB 1",
+    cuelgue: 40,
+    reposo: { a: { x: colIzq[0], y: 769 }, b: { x: colDer[0], y: 769 } }
+  });
+}
+
+function armarBocas(svg) {
+  var capa = nodo("g", { id: "capaBocas" }, svg);
+  for (var i = 0; i < puntosConexion.length; i++) {
+    var p = puntosConexion[i];
+    var b = nodo("circle", {
+      cx: p.x, cy: p.y, r: p.tipo === "xlr3" ? 15 : 9,
+      fill: "transparent", class: "boca"
+    }, capa);
+    b.dataset.equipo = p.equipo;
+    p.boca = b;
+    var t = nodo("title", {}, b);
+    t.textContent = p.rotulo;
+  }
+}
+
+function refrescarCables() {
+  for (var i = 0; i < cables.length; i++) {
+    var c = cables[i];
+    var geo = geometriaCable(c);
+    c.sombraAncha.setAttribute("d", geo.trazo);
+    c.sombraCorta.setAttribute("d", geo.trazo);
+    c.fondo.setAttribute("d", geo.trazo);
+    c.trazo.setAttribute("d", geo.trazo);
+    c.brillo.setAttribute("d", geo.trazo);
+    c.chispa.setAttribute("d", geo.trazo);
+    c.pulso.setAttribute("d", geo.trazo);
+    c.nodoA.setAttribute("transform", "translate(" + c.a.x.toFixed(1) + "," + c.a.y.toFixed(1) +
+      ") rotate(" + geo.anguloA.toFixed(1) + ")");
+    c.nodoB.setAttribute("transform", "translate(" + c.b.x.toFixed(1) + "," + c.b.y.toFixed(1) +
+      ") rotate(" + geo.anguloB.toFixed(1) + ")");
+    if (c.esY) {
+      c.nodoC.setAttribute("transform", "translate(" + c.c.x.toFixed(1) + "," + c.c.y.toFixed(1) +
+        ") rotate(" + geo.anguloC.toFixed(1) + ")");
+      c.nudo.setAttribute("cx", geo.nudo.x.toFixed(1));
+      c.nudo.setAttribute("cy", geo.nudo.y.toFixed(1));
+    }
+  }
+}
+
+function moverArrastre(evento) {
+  if (arrastreEquipo) {
+    evento.preventDefault();
+    var donde = aCoordenadasLienzo(evento);
+    var dx = donde.x - arrastreEquipo.ultimoX;
+    var dy = donde.y - arrastreEquipo.ultimoY;
+    arrastreEquipo.corrido = arrastreEquipo.corrido + Math.abs(dx) + Math.abs(dy);
+    arrastreEquipo.ultimoX = donde.x;
+    arrastreEquipo.ultimoY = donde.y;
+    correrEquipo(arrastreEquipo.equipo, dx, dy);
+    return;
+  }
+  if (arrastreNivel) {
+    evento.preventDefault();
+    var salto = Math.round((arrastreNivel.pantallaY - evento.clientY) / 9);
+    moverNivel(arrastreNivel.clave, arrastreNivel.arranque + salto);
+    return;
+  }
+  if (arrastre) {
+    evento.preventDefault();
+    var pos = aCoordenadasLienzo(evento);
+    arrastre.cable[arrastre.lado].x = pos.x;
+    arrastre.cable[arrastre.lado].y = pos.y;
+    refrescarCables();
+    return;
+  }
+  if (paneo) {
+    evento.preventDefault();
+    var escala = vista.w / lienzo.clientWidth;
+    vista.x = paneo.vistaX - (evento.clientX - paneo.pantallaX) * escala;
+    vista.y = paneo.vistaY - (evento.clientY - paneo.pantallaY) * escala;
+    aplicarVista();
+  }
+}
+
+function soltarArrastre() {
+  if (arrastreEquipo) {
+    var quien = arrastreEquipo.equipo;
+    var movido = arrastreEquipo.corrido > 6;
+    arrastreEquipo = null;
+    if (movido) {
+      anotarBitacora("Movi\u00f3 de lugar " + (nombresPower[quien] || quien));
+      apilarEstado();
+      revisarTodo();
+    } else {
+      encenderFlujo(quien);
+    }
+    return;
+  }
+  if (arrastreNivel) {
+    arrastreNivel = null;
+    apilarEstado();
+    return;
+  }
+  if (paneo) {
+    lienzo.classList.remove("paneando");
+    paneo = null;
+  }
+  if (!arrastre) {
+    return;
+  }
+  var cable = arrastre.cable;
+  var lado = arrastre.lado;
+  var extremo = cable[lado];
+  var destino = puntoCercano(cable, extremo.x, extremo.y);
+  if (destino) {
+    extremo.x = destino.x;
+    extremo.y = destino.y;
+    extremo.punto = destino;
+    destino.tomadoPor = cable.id;
+    ultimoDetalle = relatarCable(cable);
+    anotarBitacora("Conect\u00f3 " + cable.rotulo + " en " + destino.rotulo);
+  } else {
+    volverAlReposo(cable, lado);
+  }
+  arrastre.elemento.classList.remove("agarrada");
+  arrastre = null;
+  limpiarCandidatos();
+  refrescarCables();
+  apilarEstado();
+  revisarTodo();
+}
+
+function relatarCable(cable) {
+  if (cable.esY) {
+    if (!cable.a.punto) {
+      return "";
+    }
+    var ramas = [];
+    if (cable.b.punto) {
+      ramas.push("send a " + cable.b.punto.rotulo);
+    }
+    if (cable.c.punto) {
+      ramas.push("return desde " + cable.c.punto.rotulo);
+    }
+    if (!ramas.length) {
+      return "";
+    }
+    return cable.rotulo + ": " + cable.a.punto.rotulo + " con " + ramas.join(" y ");
+  }
+  if (!cable.a.punto || !cable.b.punto) {
+    return "";
+  }
+  return cable.rotulo + ": " + cable.a.punto.rotulo + " \u2192 " + cable.b.punto.rotulo;
+}
+function otroLado(cable, lado) {
+  var i;
+  for (i = 0; i < cable.extremos.length; i++) {
+    if (cable.extremos[i] !== lado && cable[cable.extremos[i]].punto) {
+      return cable[cable.extremos[i]].punto;
+    }
+  }
+  return null;
+}
+
+function canalDelPunto(id) {
+  if (id.indexOf("canal") !== 0) {
+    return 0;
+  }
+  return parseInt(id.replace("canal", ""), 10);
+}
+
+function sembrarFuentes() {
+  conSenal = {};
+  var i;
+  for (i = 1; i <= 4; i++) {
+    var mic = buscarPunto("microfono" + i);
+    if (!mic || !mic.tomadoPor) {
+      continue;
+    }
+    var cable = buscarCable(mic.tomadoPor);
+    var destino = null;
+    var j;
+    for (j = 0; j < cable.extremos.length; j++) {
+      var p = cable[cable.extremos[j]].punto;
+      if (p && p.id !== mic.id) {
+        destino = p;
+      }
+    }
+    if (!destino || destino.id.indexOf("MicIn") < 0) {
+      continue;
+    }
+    var canal = canalDelPunto(destino.id);
+    if (canal && fantasmas[canal - 1]) {
+      conSenal["microfono" + i] = true;
+    }
+  }
+  if (grupoEncendido("computadora")) {
+    conSenal.usbTorre = true;
+  }
+}
+
+function empujaAfuera(punto) {
+  return punto.flujo === "salida" || punto.flujo === "datos" || punto.flujo === "insert";
+}
+
+function pasarPorCables() {
+  var i;
+  var j;
+  var k;
+  for (i = 0; i < cables.length; i++) {
+    var c = cables[i];
+    if (c.fallado) {
+      continue;
+    }
+    if (c.esY) {
+      if (c.a.punto && c.b.punto && conSenal[c.a.punto.id]) {
+        conSenal[c.b.punto.id] = true;
+      }
+      if (c.c.punto && c.a.punto && conSenal[c.c.punto.id]) {
+        conSenal[c.a.punto.id] = true;
+      }
+      continue;
+    }
+    for (j = 0; j < c.extremos.length; j++) {
+      for (k = 0; k < c.extremos.length; k++) {
+        if (j === k) {
+          continue;
+        }
+        var uno = c[c.extremos[j]].punto;
+        var otro = c[c.extremos[k]].punto;
+        if (uno && otro && conSenal[uno.id] && empujaAfuera(uno)) {
+          conSenal[otro.id] = true;
+        }
+      }
+    }
+  }
+}
+
+function pasarPorEquipos() {
+  var i;
+  if (grupoEncendido("grabador")) {
+    if (conSenal.usbGrabador) {
+      for (i = 1; i <= 8; i++) {
+        conSenal["salidaGrabador" + i] = true;
+      }
+    }
+    for (i = 1; i <= 8; i++) {
+      if (conSenal["entradaGrabador" + i]) {
+        conSenal.usbGrabador = true;
+      }
+    }
+  }
+  if (grupoEncendido("consola")) {
+    var hayMezcla = false;
+    for (i = 1; i <= 8; i++) {
+      if (conSenal["canal" + i + "MicIn"] || conSenal["canal" + i + "TapeIn"] || conSenal["canal" + i + "LineIn"]) {
+        conSenal["canal" + i + "RecOut"] = true;
+        conSenal["canal" + i + "Insert"] = true;
+        hayMezcla = true;
+      }
+    }
+    for (i = 1; i <= 8; i++) {
+      if (conSenal["auxReturnIzq" + i] || conSenal["auxReturnDer" + i]) {
+        hayMezcla = true;
+      }
+    }
+    if (conSenal.dosTrackIzq || conSenal.dosTrackDer || conSenal.externalIzq || conSenal.externalDer) {
+      hayMezcla = true;
+    }
+    if (hayMezcla) {
+      conSenal.mainMixIzq = true;
+      conSenal.mainMixDer = true;
+      conSenal.ctrlRoomIzq = true;
+      conSenal.ctrlRoomDer = true;
+      for (i = 1; i <= 6; i++) {
+        conSenal["auxSend" + i] = true;
+      }
+    }
+  }
+  for (i = 1; i <= 2; i++) {
+    if (conSenal["compresorEntrada" + i]) {
+      conSenal["compresorSalida" + i] = true;
+    }
+  }
+  if (conSenal.reverbEntradaIzq || conSenal.reverbEntradaDer) {
+    conSenal.reverbSalidaIzq = true;
+    conSenal.reverbSalidaDer = true;
+  }
+}
+
+function propagarSenal() {
+  sembrarFuentes();
+  for (var vuelta = 0; vuelta < 7; vuelta++) {
+    pasarPorCables();
+    pasarPorEquipos();
+  }
+}
+
+function rutasEsperadas() {
+  return cadenaMonitoreo.concat(cadenaReproduccion, cadenaUsb, cadenaParalelo);
+}
+
+function esParEsperado(uno, otro) {
+  var lista = rutasEsperadas();
+  for (var i = 0; i < lista.length; i++) {
+    if ((lista[i][0] === uno && lista[i][1] === otro) || (lista[i][1] === uno && lista[i][0] === otro)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function esInsertEsperado(cable) {
+  if (!cable.a.punto || !cable.b.punto || !cable.c.punto) {
+    return false;
+  }
+  for (var i = 0; i < cadenaSerie.length; i++) {
+    var pieza = cadenaSerie[i];
+    if (cable.a.punto.id === pieza.insert && cable.b.punto.id === pieza.entra && cable.c.punto.id === pieza.vuelve) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function rumboDeSenal(cable) {
+  if (cable.esY) {
+    if (cable.a.punto && (conSenal[cable.a.punto.id] || (esInsertEsperado(cable) && !cable.fallado))) {
+      return "ab";
+    }
+    return "";
+  }
+  if (cable.fallado && cable.a.punto && cable.b.punto) {
+    if (empujaAfuera(cable.a.punto)) {
+      return "ab";
+    }
+    if (empujaAfuera(cable.b.punto)) {
+      return "ba";
+    }
+    return "";
+  }
+  if (!cable.a.punto || !cable.b.punto) {
+    return "";
+  }
+  var bienPuesto = esParEsperado(cable.a.punto.id, cable.b.punto.id) && !cable.fallado;
+  if ((conSenal[cable.a.punto.id] || bienPuesto) && empujaAfuera(cable.a.punto)) {
+    return "ab";
+  }
+  if ((conSenal[cable.b.punto.id] || bienPuesto) && empujaAfuera(cable.b.punto)) {
+    return "ba";
+  }
+  return "";
+}
+
+function estaSonando(lado) {
+  return conSenal["monitor" + lado] === true && estadoPower["monitor" + lado] === true;
+}
+
+function pintarSenales() {
+  propagarSenal();
+  var vivos = 0;
+  for (var i = 0; i < cables.length; i++) {
+    var c = cables[i];
+    var rumbo = rumboDeSenal(c);
+    c.chispa.classList.remove("viva");
+    c.chispa.classList.remove("reves");
+    c.chispa.classList.remove("fallada");
+    if (rumbo) {
+      c.chispa.classList.add("viva");
+      if (rumbo === "ba") {
+        c.chispa.classList.add("reves");
+      }
+      if (c.fallado) {
+        c.chispa.classList.add("fallada");
+      }
+      vivos = vivos + 1;
+    }
+  }
+  return vivos;
+}
+
+function unePuntos(uno, otro) {
+  for (var i = 0; i < cables.length; i++) {
+    var c = cables[i];
+    if (c.fallado) {
+      continue;
+    }
+    for (var j = 0; j < c.extremos.length; j++) {
+      for (var k = 0; k < c.extremos.length; k++) {
+        if (j === k) {
+          continue;
+        }
+        var pa = c[c.extremos[j]].punto;
+        var pb = c[c.extremos[k]].punto;
+        if (pa && pb && pa.id === uno && pb.id === otro) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+function rutasCumplidas(rutas) {
+  var hechas = 0;
+  for (var i = 0; i < rutas.length; i++) {
+    if (unePuntos(rutas[i][0], rutas[i][1])) {
+      hechas = hechas + 1;
+    }
+  }
+  return hechas;
+}
+
+function seriesArmadas() {
+  var listas = [];
+  for (var i = 0; i < cadenaSerie.length; i++) {
+    var pieza = cadenaSerie[i];
+    for (var j = 0; j < cables.length; j++) {
+      var c = cables[j];
+      if (!c.esY || !c.a.punto || c.a.punto.id !== pieza.insert) {
+        continue;
+      }
+      var entra = c.b.punto && c.b.punto.id === pieza.entra;
+      var vuelve = c.c.punto && c.c.punto.id === pieza.vuelve;
+      if (entra && vuelve) {
+        listas.push(pieza.insert);
+      }
+    }
+  }
+  return listas;
+}
+
+function abrirCartelArreglo(receta) {
+  document.getElementById("selloLogro").textContent = "\u2713";
+  document.getElementById("rotuloLogro").textContent = "Falla resuelta";
+  document.getElementById("tituloLogro").textContent = receta.rotulo;
+  document.getElementById("cuerpoLogro").innerHTML =
+    "<p>Encontraste el problema y el estudio volvi\u00f3 a funcionar: la se\u00f1al llega a los dos monitores y los cinco objetivos est\u00e1n en verde.</p>" +
+    "<p>" + (pistasDadas === 0 ? "Y lo hiciste sin pistas." :
+      (pistasDadas === 1 ? "Usaste una pista." : "Usaste " + pistasDadas + " pistas.")) + "</p>";
+  document.getElementById("veloLogro").classList.add("abierto");
+  document.getElementById("botonContinuar").focus();
+}
+
+function abrirCartelLogro(nuevos) {
+  var velo = document.getElementById("veloLogro");
+  document.getElementById("selloLogro").textContent = "\u2713";
+  var rotulo = document.getElementById("rotuloLogro");
+  var titulo = document.getElementById("tituloLogro");
+  var cuerpo = document.getElementById("cuerpoLogro");
+  var i;
+  if (nuevos.length === 1) {
+    var uno = relatoLogro[nuevos[0]];
+    rotulo.textContent = "Conexi\u00f3n correcta";
+    titulo.textContent = uno.titulo;
+    cuerpo.innerHTML = "<p>" + uno.cuerpo + "</p>";
+  } else {
+    rotulo.textContent = nuevos.length + " objetivos cumplidos";
+    titulo.textContent = "Varias conexiones correctas";
+    var lista = "<ul>";
+    for (i = 0; i < nuevos.length; i++) {
+      lista = lista + "<li><b>" + relatoLogro[nuevos[i]].titulo + "</b></li>";
+    }
+    cuerpo.innerHTML = lista + "</ul>";
+  }
+  velo.classList.add("abierto");
+  document.getElementById("botonContinuar").focus();
+}
+
+function cerrarCartelLogro() {
+  document.getElementById("veloLogro").classList.remove("abierto");
+}
+
+function revisarTodo() {
+  var mon = rutasCumplidas(cadenaMonitoreo);
+  var rep = rutasCumplidas(cadenaReproduccion);
+  var usb = rutasCumplidas(cadenaUsb);
+  var par = rutasCumplidas(cadenaParalelo);
+  var ser = seriesArmadas();
+
+  prenderLuz("monitoreo", mon === cadenaMonitoreo.length, mon + "/2");
+  prenderLuz("reproduccion", rep === cadenaReproduccion.length, rep + "/8");
+  prenderLuz("usb", usb === cadenaUsb.length, usb + "/1");
+  prenderLuz("paralelo", par === cadenaParalelo.length, par + "/3");
+  prenderLuz("serie", ser.length === cadenaSerie.length, ser.length + "/2");
+  var vivos = 0;
+  for (var p = 0; p < ordenEncendido.length; p++) {
+    if (grupoEncendido(ordenEncendido[p])) {
+      vivos = vivos + 1;
+    }
+  }
+  prenderLuz("encendido", cadenaPowerLista("encendido"), vivos + "/" + ordenEncendido.length);
+  prenderLuz("apagado", cadenaPowerLista("apagado"), (ordenEncendido.length - vivos) + "/" + ordenEncendido.length);
+
+  var ahora = {
+    monitoreo: mon === cadenaMonitoreo.length,
+    reproduccion: rep === cadenaReproduccion.length,
+    usb: usb === cadenaUsb.length,
+    paralelo: par === cadenaParalelo.length,
+    serie: ser.length === cadenaSerie.length,
+    encendido: cadenaPowerLista("encendido"),
+    apagado: cadenaPowerLista("apagado")
+  };
+  if (!difiriendoLogro) {
+    var recien = [];
+    for (var clave in ahora) {
+      if (ahora[clave] && !logrosPrevios[clave]) {
+        recien.push(clave);
+      }
+      logrosPrevios[clave] = ahora[clave];
+    }
+    if (recien.length && !silencioLogro) {
+      for (var r = 0; r < recien.length; r++) {
+        anotarBitacora("Cumpli\u00f3 el objetivo: " + relatoLogro[recien[r]].titulo);
+      }
+      abrirCartelLogro(recien);
+    }
+  }
+  if (!difiriendoLogro && fallaActual && estudioSano()) {
+    var arreglada = fallaActual;
+    fallaActual = null;
+    fallaCompanera = null;
+    limpiarFallas();
+    if (!silencioLogro) {
+      abrirCartelArreglo(arreglada);
+    }
+  }
+  refrescarGuia();
+  refrescarComparacion();
+  guardarEnElNavegador();
+
+  var puestos = 0;
+  for (var i = 0; i < cables.length; i++) {
+    var lleno = true;
+    for (var j = 0; j < cables[i].extremos.length; j++) {
+      if (!cables[i][cables[i].extremos[j]].punto) {
+        lleno = false;
+      }
+    }
+    if (lleno) {
+      puestos = puestos + 1;
+    }
+  }
+  var logrados = 0;
+  if (mon === cadenaMonitoreo.length) {
+    logrados = logrados + 1;
+  }
+  if (rep === cadenaReproduccion.length) {
+    logrados = logrados + 1;
+  }
+  if (usb === cadenaUsb.length) {
+    logrados = logrados + 1;
+  }
+  if (par === cadenaParalelo.length) {
+    logrados = logrados + 1;
+  }
+  if (ser.length === cadenaSerie.length) {
+    logrados = logrados + 1;
+  }
+
+  var linea = "<b>" + logrados + " de 5</b> objetivos &middot; " + puestos + " cables en uso";
+  var mudos = micsSinFantasma();
+  if (mudos.length) {
+    linea = linea + "<br>Condensador sin +48V en " + (mudos.length === 1 ? "el canal " : "los canales ") + mudos.join(", ");
+  }
+  linea = linea + "<br>" + vivos + " de " + ordenEncendido.length + " pasos de encendido";
+  if (cadenaPowerLista("encendido")) {
+    linea = linea + ", cadena en orden";
+  } else if (cadenaPowerLista("apagado")) {
+    linea = linea + " &middot; apagado en orden";
+  }
+  var conduciendo = pintarSenales();
+  if (conduciendo) {
+    linea = linea + "<br>Se\u00f1al viva en <b>" + conduciendo + "</b>" + (conduciendo === 1 ? " cable" : " cables");
+    if (estaSonando("Izq") && estaSonando("Der")) {
+      linea = linea + ", sonando en los dos monitores";
+    } else if (estaSonando("Izq") || estaSonando("Der")) {
+      linea = linea + ", pero suena en un solo monitor";
+    } else if (conSenal.monitorIzq || conSenal.monitorDer) {
+      linea = linea + ", pero el monitoreo est\u00e1 apagado";
+    }
+  }
+  if (ultimoDetalle) {
+    linea = linea + "<br><em>" + ultimoDetalle + "</em>";
+  }
+  avisoCaja.innerHTML = linea;
+  refrescarBotones();
+}
+
+function micsSinFantasma() {
+  var mudos = [];
+  for (var c = 0; c < 8; c++) {
+    var p = buscarPunto("canal" + (c + 1) + "MicIn");
+    if (p && p.tomadoPor && !fantasmas[c]) {
+      mudos.push(c + 1);
+    }
+  }
+  return mudos;
+}
+
+function apagarFlujo() {
+  equipoIluminado = "";
+  for (var i = 0; i < cables.length; i++) {
+    cables[i].pulso.classList.remove("corriendo");
+  }
+}
+
+function encenderFlujo(equipo) {
+  if (equipoIluminado === equipo) {
+    apagarFlujo();
+    revisarTodo();
+    return;
+  }
+  apagarFlujo();
+  equipoIluminado = equipo;
+  var tocados = 0;
+  for (var i = 0; i < cables.length; i++) {
+    var c = cables[i];
+    var pega = false;
+    for (var j = 0; j < c.extremos.length; j++) {
+      var p = c[c.extremos[j]].punto;
+      if (p && p.equipo === equipo) {
+        pega = true;
+      }
+    }
+    if (pega) {
+      c.pulso.classList.add("corriendo");
+      tocados = tocados + 1;
+    }
+  }
+  var nombres = {
+    monitores: "el sistema de monitoreo", consola: "la consola",
+    grabador: "el dispositivo de grabaci\u00f3n", computadora: "la computadora",
+    microfonos: "los micr\u00f3fonos", reverb: "el procesador de reverb",
+    compresor: "el procesador de din\u00e1mica"
+  };
+  ultimoDetalle = tocados > 0
+    ? "Se\u00f1al viva: " + tocados + (tocados === 1 ? " cable llega a " : " cables llegan a ") + nombres[equipo]
+    : "No hay ning\u00fan cable en " + nombres[equipo];
+  revisarTodo();
+}
+
+var gruposDeEquipo = {
+  monitores: "grupoMonitores",
+  microfonos: "grupoMicrofonos",
+  compresor: "grupoCompresor",
+  reverb: "grupoReverb",
+  consola: "grupoConsola",
+  grabador: "grupoInterfaz",
+  computadora: "grupoComputadora"
+};
+
+function bocasDelEquipo(equipo) {
+  var sueltas = [];
+  var capa = document.getElementById("capaBocas");
+  var hijos = capa.childNodes;
+  for (var i = 0; i < hijos.length; i++) {
+    if (hijos[i].dataset && hijos[i].dataset.equipo === equipo) {
+      sueltas.push(hijos[i]);
+    }
+  }
+  return sueltas;
+}
+
+function correrEquipo(equipo, dx, dy) {
+  if (!desplazos[equipo]) {
+    desplazos[equipo] = { dx: 0, dy: 0 };
+  }
+  desplazos[equipo].dx = desplazos[equipo].dx + dx;
+  desplazos[equipo].dy = desplazos[equipo].dy + dy;
+  var g = document.getElementById(gruposDeEquipo[equipo]);
+  if (g) {
+    g.setAttribute("transform", "translate(" + desplazos[equipo].dx.toFixed(1) + "," + desplazos[equipo].dy.toFixed(1) + ")");
+  }
+  var i;
+  for (i = 0; i < puntosConexion.length; i++) {
+    var p = puntosConexion[i];
+    if (p.equipo !== equipo) {
+      continue;
+    }
+    p.x = p.x + dx;
+    p.y = p.y + dy;
+    if (p.boca) {
+      p.boca.setAttribute("cx", p.x.toFixed(1));
+      p.boca.setAttribute("cy", p.y.toFixed(1));
+    }
+  }
+  for (i = 0; i < cables.length; i++) {
+    var c = cables[i];
+    for (var j = 0; j < c.extremos.length; j++) {
+      var lado = c[c.extremos[j]];
+      if (lado.punto && lado.punto.equipo === equipo) {
+        lado.x = lado.punto.x;
+        lado.y = lado.punto.y;
+      }
+    }
+  }
+  if (perillasNivel.monitorIzq && equipo === "monitores") {
+    perillasNivel.monitorIzq.cx = perillasNivel.monitorIzq.cx + dx;
+    perillasNivel.monitorIzq.cy = perillasNivel.monitorIzq.cy + dy;
+    perillasNivel.monitorDer.cx = perillasNivel.monitorDer.cx + dx;
+    perillasNivel.monitorDer.cy = perillasNivel.monitorDer.cy + dy;
+  }
+  var tapa = document.getElementById("tapa_" + equipo);
+  if (tapa) {
+    tapa.setAttribute("x", (parseFloat(tapa.getAttribute("x")) + dx).toFixed(1));
+    tapa.setAttribute("y", (parseFloat(tapa.getAttribute("y")) + dy).toFixed(1));
+  }
+  refrescarCables();
+}
+
+function acomodarEquipos(mapa) {
+  for (var equipo in gruposDeEquipo) {
+    var quiere = mapa && mapa[equipo] ? mapa[equipo] : { dx: 0, dy: 0 };
+    var hay = desplazos[equipo] || { dx: 0, dy: 0 };
+    correrEquipo(equipo, quiere.dx - hay.dx, quiere.dy - hay.dy);
+  }
+}
+
+function tapaSensible(equipo, x, y, ancho, alto) {
+  desplazos[equipo] = { dx: 0, dy: 0 };
+  var t = nodo("rect", {
+    x: x, y: y, width: ancho, height: alto, id: "tapa_" + equipo,
+    fill: "transparent", class: "tapaEquipo movible"
+  }, capaTapas);
+  var titulo = nodo("title", {}, t);
+  titulo.textContent = "Toc\u00e1 para ver la se\u00f1al, arrastr\u00e1 para mover el equipo";
+  t.addEventListener("pointerdown", function (evento) {
+    if (arrastre || arrastreNivel) {
+      return;
+    }
+    evento.stopPropagation();
+    var pos = aCoordenadasLienzo(evento);
+    arrastreEquipo = { equipo: equipo, ultimoX: pos.x, ultimoY: pos.y, corrido: 0 };
+    if (t.setPointerCapture) {
+      t.setPointerCapture(evento.pointerId);
+    }
+  });
+}
+
+function armarTapas(svg) {
+  capaTapas = nodo("g", { id: "capaTapas" }, svg);
+  tapaSensible("monitores", 20, 8, 695, 230);
+  tapaSensible("microfonos", 740, 8, 420, 230);
+  tapaSensible("compresor", 15, 270, 565, 140);
+  tapaSensible("reverb", 600, 270, 560, 140);
+  tapaSensible("consola", 15, 440, 1145, 350);
+  tapaSensible("grabador", 15, 810, 1145, 135);
+  tapaSensible("computadora", 300, 975, 260, 182);
+}
+
+function retratoActual() {
+  var foto = { cables: [], fantasmas: fantasmas.slice(0), power: {}, nivel: {}, sitios: {} };
+  for (var equipo in desplazos) {
+    foto.sitios[equipo] = { dx: desplazos[equipo].dx, dy: desplazos[equipo].dy };
+  }
+  for (var clave in estadoPower) {
+    foto.power[clave] = estadoPower[clave];
+  }
+  foto.nivel.monitorIzq = nivelMonitor.monitorIzq;
+  foto.nivel.monitorDer = nivelMonitor.monitorDer;
+  for (var i = 0; i < cables.length; i++) {
+    var c = cables[i];
+    var uno = { id: c.id, a: null, b: null, c: null };
+    uno.a = c.a.punto ? c.a.punto.id : null;
+    uno.b = c.b.punto ? c.b.punto.id : null;
+    if (c.esY) {
+      uno.c = c.c.punto ? c.c.punto.id : null;
+    }
+    foto.cables.push(uno);
+  }
+  return JSON.stringify(foto);
+}
+
+function calzarRetrato(crudo) {
+  silencioLogro = true;
+  var foto = JSON.parse(crudo);
+  var i;
+  if (foto.sitios) {
+    acomodarEquipos(foto.sitios);
+  }
+  for (i = 0; i < cables.length; i++) {
+    for (var j = 0; j < cables[i].extremos.length; j++) {
+      liberarPunta(cables[i], cables[i].extremos[j]);
+      volverAlReposo(cables[i], cables[i].extremos[j]);
+    }
+  }
+  for (i = 0; i < foto.cables.length; i++) {
+    var cable = buscarCable(foto.cables[i].id);
+    if (!cable) {
+      continue;
+    }
+    for (var k = 0; k < cable.extremos.length; k++) {
+      var lado = cable.extremos[k];
+      var idPunto = foto.cables[i][lado];
+      if (!idPunto) {
+        continue;
+      }
+      var punto = buscarPunto(idPunto);
+      if (!punto || punto.tomadoPor) {
+        continue;
+      }
+      cable[lado].punto = punto;
+      cable[lado].x = punto.x;
+      cable[lado].y = punto.y;
+      punto.tomadoPor = cable.id;
+    }
+  }
+  if (foto.fantasmas) {
+    for (i = 0; i < 8; i++) {
+      fantasmas[i] = foto.fantasmas[i] === true;
+      pintarFantasma(i);
+    }
+  }
+  if (foto.nivel) {
+    nivelMonitor.monitorIzq = foto.nivel.monitorIzq || 0;
+    nivelMonitor.monitorDer = foto.nivel.monitorDer || 0;
+    pintarNivel("monitorIzq");
+    pintarNivel("monitorDer");
+  }
+  if (foto.power) {
+    marcaEncendido = {};
+    marcaApagado = {};
+    turnoPower = 0;
+    for (var clave in estadoPower) {
+      estadoPower[clave] = foto.power[clave] === true;
+      pintarPower(clave);
+      var grupo = grupoPower(clave);
+      if (grupoEncendido(grupo) && !marcaEncendido[grupo]) {
+        turnoPower = turnoPower + 1;
+        marcaEncendido[grupo] = turnoPower;
+      }
+    }
+    refrescarSecuencia();
+  }
+  refrescarCables();
+  revisarTodo();
+  silencioLogro = false;
+}
+
+function apilarEstado() {
+  var foto = retratoActual();
+  if (pilaAtras.length && pilaAtras[pilaAtras.length - 1] === foto) {
+    return;
+  }
+  pilaAtras.push(foto);
+  if (pilaAtras.length > 60) {
+    pilaAtras.shift();
+  }
+  pilaAdelante = [];
+}
+
+function deshacer() {
+  if (pilaAtras.length < 2) {
+    return;
+  }
+  pilaAdelante.push(pilaAtras.pop());
+  apagarFlujo();
+  ultimoDetalle = "Se deshizo el \u00faltimo movimiento";
+  calzarRetrato(pilaAtras[pilaAtras.length - 1]);
+}
+
+function rehacer() {
+  if (!pilaAdelante.length) {
+    return;
+  }
+  var foto = pilaAdelante.pop();
+  pilaAtras.push(foto);
+  apagarFlujo();
+  ultimoDetalle = "Se rehizo el movimiento";
+  calzarRetrato(foto);
+}
+
+function refrescarBotones() {
+  document.getElementById("botonDeshacer").disabled = pilaAtras.length < 2;
+  document.getElementById("botonRehacer").disabled = pilaAdelante.length === 0;
+}
+
+var recetasFalla = [
+  {
+    id: "cruce",
+    nivel: "medio",
+    rotulo: "Canales cruzados en el monitoreo",
+    pista1: "Escuch\u00e1 el monitoreo: la se\u00f1al llega, pero algo no est\u00e1 donde deber\u00eda.",
+    pista2: "Segu\u00ed los dos cables que salen del Ctrl Room Out y fijate d\u00f3nde termina cada uno.",
+    sembrar: function () {
+      var uno = cableLibreDeTipo("trs", false);
+      enchufar(uno, "a", buscarPunto("ctrlRoomIzq"));
+      enchufar(uno, "b", buscarPunto("monitorDer"));
+      var otro = cableLibreDeTipo("trs", false);
+      enchufar(otro, "a", buscarPunto("ctrlRoomDer"));
+      enchufar(otro, "b", buscarPunto("monitorIzq"));
+    }
+  },
+  {
+    id: "vecino",
+    nivel: "medio",
+    rotulo: "Una salida del grabador en el canal de al lado",
+    pista1: "La reproducci\u00f3n no est\u00e1 completa: un canal no recibe lo que le toca.",
+    pista2: "Compar\u00e1 el n\u00famero de cada Rec Device Out con el n\u00famero del canal donde entra.",
+    sembrar: function () {
+      var i;
+      for (i = 1; i <= 8; i++) {
+        var cable = cableLibreDeTipo("trs", false);
+        var destino = i === 3 ? 4 : (i === 4 ? 3 : i);
+        enchufar(cable, "a", buscarPunto("salidaGrabador" + i));
+        enchufar(cable, "b", buscarPunto("canal" + destino + "TapeIn"));
+      }
+    },
+    saltear: ["reproduccion"]
+  },
+  {
+    id: "serieMalPuesta",
+    nivel: "dificil",
+    rotulo: "El reverb qued\u00f3 en serie en vez de paralelo",
+    pista1: "El reverb est\u00e1 conectado, pero no como se ped\u00eda.",
+    pista2: "Un procesador en el Insert se lleva toda la se\u00f1al del canal. Para paralelo va por Aux Send y vuelve por Line In.",
+    sembrar: function () {
+      var cable = cableLibreDeTipo("trs", true);
+      if (!cable) {
+        return;
+      }
+      enchufar(cable, "a", buscarPunto("canal7Insert"));
+      enchufar(cable, "b", buscarPunto("reverbEntradaIzq"));
+      enchufar(cable, "c", buscarPunto("reverbSalidaIzq"));
+    },
+    saltear: ["paralelo"]
+  },
+  {
+    id: "sinPhantom",
+    nivel: "medio",
+    rotulo: "Un condensador sin Phantom Power",
+    pista1: "Hay un micr\u00f3fono conectado que no entrega nada.",
+    pista2: "Un condensador necesita alimentaci\u00f3n. Mir\u00e1 las llaves +48V de la tira de canales.",
+    sembrar: function () {
+      var i;
+      for (i = 1; i <= 4; i++) {
+        var cable = cableLibreDeTipo("xlr3", false);
+        enchufar(cable, "a", buscarPunto("microfono" + i));
+        enchufar(cable, "b", buscarPunto("canal" + i + "MicIn"));
+        fantasmas[i - 1] = i !== 2;
+        pintarFantasma(i - 1);
+      }
+    }
+  },
+  {
+    id: "faltaCable",
+    nivel: "facil",
+    rotulo: "Falta un cable del monitoreo",
+    pista1: "El monitoreo suena, pero no como deber\u00eda.",
+    pista2: "Un solo monitor est\u00e1 recibiendo se\u00f1al. Revis\u00e1 las dos salidas del Ctrl Room Out.",
+    sembrar: function () {
+      var uno = cableLibreDeTipo("trs", false);
+      enchufar(uno, "a", buscarPunto("ctrlRoomIzq"));
+      enchufar(uno, "b", buscarPunto("monitorIzq"));
+    },
+    saltear: ["monitoreo"]
+  },
+  {
+    id: "apagado",
+    nivel: "facil",
+    rotulo: "Un equipo qued\u00f3 apagado",
+    pista1: "Todo el patch est\u00e1 bien tendido, pero la se\u00f1al no llega hasta el final.",
+    pista2: "Segu\u00ed las chispas: donde se cortan, ah\u00ed est\u00e1 el equipo que falta prender.",
+    sembrar: function () {
+      tocarPower("grabador");
+    }
+  },
+  {
+    id: "cableFallado",
+    nivel: "dificil",
+    rotulo: "Un cable con falso contacto",
+    pista1: "Una conexi\u00f3n figura hecha pero no pasa se\u00f1al. Mir\u00e1 c\u00f3mo viajan las chispas.",
+    pista2: "El cable con falla tiene la se\u00f1al entrecortada. Cambialo por otro del rack.",
+    sembrar: function () {
+      var candidatos = [];
+      var i;
+      for (i = 0; i < cables.length; i++) {
+        if (cables[i].tipo === "trs" && !cables[i].esY && cables[i].a.punto && cables[i].b.punto) {
+          candidatos.push(cables[i]);
+        }
+      }
+      if (!candidatos.length) {
+        return;
+      }
+      candidatos[Math.floor(Math.random() * candidatos.length)].fallado = true;
+    },
+    despues: true
+  }
+];
+
+function limpiarFallas() {
+  for (var i = 0; i < cables.length; i++) {
+    cables[i].fallado = false;
+  }
+}
+
+function recetaPorId(id) {
+  for (var i = 0; i < recetasFalla.length; i++) {
+    if (recetasFalla[i].id === id) {
+      return recetasFalla[i];
+    }
+  }
+  return null;
+}
+
+function elegirReceta() {
+  var pedido = document.getElementById("selectorFalla").value;
+  if (pedido && pedido.indexOf("falla:") === 0) {
+    return recetaPorId(pedido.slice(6));
+  }
+  var bolsa = [];
+  var i;
+  for (i = 0; i < recetasFalla.length; i++) {
+    if (pedido === "todas" || recetasFalla[i].nivel === pedido) {
+      bolsa.push(recetasFalla[i]);
+    }
+  }
+  if (!bolsa.length) {
+    bolsa = recetasFalla;
+  }
+  return bolsa[Math.floor(Math.random() * bolsa.length)];
+}
+
+function armarSelectorFallas() {
+  var sel = document.getElementById("selectorFalla");
+  var grupos = [
+    ["todas", "Falla al azar"],
+    ["facil", "Nivel f\u00e1cil"],
+    ["medio", "Nivel medio"],
+    ["dificil", "Nivel dif\u00edcil"],
+    ["doble", "Dos fallas a la vez"]
+  ];
+  var i;
+  for (i = 0; i < grupos.length; i++) {
+    var op = document.createElement("option");
+    op.value = grupos[i][0];
+    op.textContent = grupos[i][1];
+    sel.appendChild(op);
+  }
+  var tapa = document.createElement("optgroup");
+  tapa.label = "Elegir una falla";
+  for (i = 0; i < recetasFalla.length; i++) {
+    var oq = document.createElement("option");
+    oq.value = "falla:" + recetasFalla[i].id;
+    oq.textContent = recetasFalla[i].rotulo;
+    tapa.appendChild(oq);
+  }
+  sel.appendChild(tapa);
+}
+
+function sembrarFalla() {
+  difiriendoLogro = true;
+  reiniciarTodo();
+  limpiarFallas();
+  var doble = document.getElementById("selectorFalla").value === "doble";
+  var receta = elegirReceta();
+  var companera = null;
+  if (doble) {
+    var vueltas = 0;
+    while (vueltas < 20) {
+      companera = recetasFalla[Math.floor(Math.random() * recetasFalla.length)];
+      if (companera.id !== receta.id && !companera.saltear && !receta.saltear) {
+        break;
+      }
+      companera = null;
+      vueltas = vueltas + 1;
+    }
+    if (!companera) {
+      companera = recetaPorId(receta.id === "cableFallado" ? "apagado" : "cableFallado");
+    }
+  }
+  fallaActual = receta;
+  fallaCompanera = companera;
+  pistasDadas = 0;
+  var saltear = receta.saltear || [];
+  if (!receta.despues && receta.sembrar) {
+    receta.sembrar();
+  }
+  if (companera && !companera.despues && companera.sembrar && companera.id !== "apagado") {
+    companera.sembrar();
+  }
+  if (saltear.indexOf("monitoreo") < 0) {
+    tenderRutas(cadenaMonitoreo);
+  }
+  if (saltear.indexOf("reproduccion") < 0) {
+    tenderRutas(cadenaReproduccion);
+  }
+  tenderRutas(cadenaUsb);
+  if (saltear.indexOf("paralelo") < 0) {
+    tenderRutas(cadenaParalelo);
+  }
+  tenderSerie();
+  if (receta.id !== "sinPhantom") {
+    var i;
+    for (i = 1; i <= 4; i++) {
+      var cable = cableLibreDeTipo("xlr3", false);
+      if (!cable) {
+        continue;
+      }
+      enchufar(cable, "a", buscarPunto("microfono" + i));
+      enchufar(cable, "b", buscarPunto("canal" + i + "MicIn"));
+      fantasmas[i - 1] = true;
+      pintarFantasma(i - 1);
+    }
+  }
+  correrCadenaPower("encendido");
+  if (receta.id === "apagado") {
+    receta.sembrar();
+  }
+  if (companera && companera.id === "apagado") {
+    companera.sembrar();
+  }
+  if (receta.despues && receta.sembrar) {
+    receta.sembrar();
+  }
+  if (companera && companera.despues && companera.sembrar) {
+    companera.sembrar();
+  }
+  refrescarCables();
+  apilarEstado();
+  difiriendoLogro = false;
+  ultimoDetalle = "";
+  revisarTodo();
+  document.getElementById("pasoGuiado").classList.remove("activo");
+  var caja = document.getElementById("resultadoConsigna");
+  caja.innerHTML = fallaCompanera
+    ? "<b>Hay dos fallas en el estudio.</b> Encontralas y correg\u00edlas."
+    : "<b>Hay una falla en el estudio.</b> Encontrala y correg\u00edla. Us\u00e1 el diagn\u00f3stico, las chispas y el bot\u00f3n Pista si te trab\u00e1s.";
+  anotarBitacora("Sembr\u00f3 " + (fallaCompanera ? "dos fallas" : "una falla") + " para diagnosticar");
+  abrirCartelFalla();
+}
+
+function abrirCartelFalla() {
+  var velo = document.getElementById("veloLogro");
+  document.getElementById("rotuloLogro").textContent = "Buscar la falla";
+  document.getElementById("tituloLogro").textContent = "El estudio tiene un problema";
+  document.getElementById("cuerpoLogro").innerHTML =
+    "<p>Alguien dej\u00f3 el estudio cableado, pero hay <b>" + (fallaCompanera ? "dos fallas" : "una falla") +
+    "</b>. Puede ser un cable mal puesto, un equipo apagado, un Phantom Power abajo, un procesador en el lugar equivocado o un cable con falso contacto.</p>" +
+    "<p>Encontrala" + (fallaCompanera ? "s" : "") + " y correg\u00edla" + (fallaCompanera ? "s" : "") +
+    ". El panel de diagn\u00f3stico y las chispas verdes son tus herramientas.</p>";
+  document.getElementById("selloLogro").textContent = "?";
+  velo.classList.add("abierto");
+  document.getElementById("botonContinuar").focus();
+}
+
+function darPista() {
+  if (!fallaActual) {
+    ultimoDetalle = "Primero sembr\u00e1 una falla con el bot\u00f3n Buscar la falla";
+    revisarTodo();
+    return;
+  }
+  pistasDadas = pistasDadas + 1;
+  var caja = document.getElementById("resultadoConsigna");
+  anotarBitacora("Pidi\u00f3 la pista " + pistasDadas, true);
+  if (pistasDadas === 1) {
+    caja.innerHTML = "<b>Pista 1.</b> " + fallaActual.pista1 +
+      (fallaCompanera ? " Y ojo, que hay una segunda falla." : "");
+    return;
+  }
+  if (pistasDadas === 2) {
+    caja.innerHTML = "<b>Pista 2.</b> " + fallaActual.pista2 +
+      (fallaCompanera ? "<br><b>Segunda falla.</b> " + fallaCompanera.pista1 : "");
+    return;
+  }
+  caja.innerHTML = "<b>La falla era:</b> " + fallaActual.rotulo +
+    (fallaCompanera ? "<br><b>Y tambi\u00e9n:</b> " + fallaCompanera.rotulo : "") +
+    ". Correg\u00edla y volv\u00e9 a probar.";
+}
+
+function estudioSano() {
+  if (rutasCumplidas(cadenaMonitoreo) !== cadenaMonitoreo.length) {
+    return false;
+  }
+  if (rutasCumplidas(cadenaReproduccion) !== cadenaReproduccion.length) {
+    return false;
+  }
+  if (rutasCumplidas(cadenaUsb) !== cadenaUsb.length) {
+    return false;
+  }
+  if (rutasCumplidas(cadenaParalelo) !== cadenaParalelo.length) {
+    return false;
+  }
+  if (seriesArmadas().length !== cadenaSerie.length) {
+    return false;
+  }
+  if (!cadenaPowerLista("encendido")) {
+    return false;
+  }
+  if (micsSinFantasma().length) {
+    return false;
+  }
+  return estaSonando("Izq") && estaSonando("Der");
+}
+
+function reiniciarTodo() {
+  silencioLogro = true;
+  guiando = false;
+  document.getElementById("botonGuiado").textContent = "Modo guiado";
+  limpiarGuia();
+  document.getElementById("pasoGuiado").classList.remove("activo");
+  cerrarCartelLogro();
+  apagarFlujo();
+  var i;
+  for (i = 0; i < cables.length; i++) {
+    for (var j = 0; j < cables[i].extremos.length; j++) {
+      liberarPunta(cables[i], cables[i].extremos[j]);
+      volverAlReposo(cables[i], cables[i].extremos[j]);
+    }
+  }
+  for (i = 0; i < 8; i++) {
+    fantasmas[i] = false;
+    pintarFantasma(i);
+  }
+  for (var clave in estadoPower) {
+    estadoPower[clave] = false;
+    pintarPower(clave);
+  }
+  nivelMonitor.monitorIzq = 0;
+  nivelMonitor.monitorDer = 0;
+  pintarNivel("monitorIzq");
+  pintarNivel("monitorDer");
+  acomodarEquipos(null);
+  marcaEncendido = {};
+  marcaApagado = {};
+  turnoPower = 0;
+  pilaAtras = [];
+  pilaAdelante = [];
+  limpiarFallas();
+  fallaActual = null;
+  fallaCompanera = null;
+  ultimoDetalle = "Estudio reiniciado: sin cables, sin Phantom Power y todo apagado";
+  refrescarCables();
+  refrescarSecuencia();
+  apilarEstado();
+  revisarTodo();
+  silencioLogro = false;
+  document.getElementById("resultadoConsigna").textContent = consignaElegida().detalle;
+}
+
+function soltarTodo() {
+  apagarFlujo();
+  for (var i = 0; i < cables.length; i++) {
+    for (var j = 0; j < cables[i].extremos.length; j++) {
+      liberarPunta(cables[i], cables[i].extremos[j]);
+      volverAlReposo(cables[i], cables[i].extremos[j]);
+    }
+  }
+  ultimoDetalle = "";
+  refrescarCables();
+  apilarEstado();
+  revisarTodo();
+}
+
+function cableLibreDeTipo(tipo, quiereY) {
+  for (var i = 0; i < cables.length; i++) {
+    var c = cables[i];
+    if (c.tipo !== tipo || c.esY !== quiereY) {
+      continue;
+    }
+    var libre = true;
+    for (var j = 0; j < c.extremos.length; j++) {
+      if (c[c.extremos[j]].punto) {
+        libre = false;
+      }
+    }
+    if (libre) {
+      return c;
+    }
+  }
+  return null;
+}
+
+function enchufar(cable, lado, punto) {
+  if (!punto || punto.tomadoPor) {
+    return false;
+  }
+  cable[lado].punto = punto;
+  cable[lado].x = punto.x;
+  cable[lado].y = punto.y;
+  punto.tomadoPor = cable.id;
+  return true;
+}
+
+function tenderRutas(rutas) {
+  for (var i = 0; i < rutas.length; i++) {
+    var pa = buscarPunto(rutas[i][0]);
+    var pb = buscarPunto(rutas[i][1]);
+    if (!pa || !pb || pa.tomadoPor || pb.tomadoPor) {
+      continue;
+    }
+    var cable = cableLibreDeTipo(pa.tipo, false);
+    if (!cable) {
+      continue;
+    }
+    enchufar(cable, "a", pa);
+    enchufar(cable, "b", pb);
+  }
+}
+
+function tenderSerie() {
+  for (var i = 0; i < cadenaSerie.length; i++) {
+    var pieza = cadenaSerie[i];
+    var pa = buscarPunto(pieza.insert);
+    var pb = buscarPunto(pieza.entra);
+    if (!pa || !pb || pa.tomadoPor) {
+      continue;
+    }
+    var cable = cableLibreDeTipo("trs", true);
+    if (!cable) {
+      continue;
+    }
+    enchufar(cable, "a", pa);
+    enchufar(cable, "b", pb);
+    enchufar(cable, "c", buscarPunto(pieza.vuelve));
+  }
+}
+
+function consignaElegida() {
+  var clave = document.getElementById("selectorConsigna").value;
+  for (var i = 0; i < consignas.length; i++) {
+    if (consignas[i].id === clave) {
+      return consignas[i];
+    }
+  }
+  return consignas[0];
+}
+
+function abrirCartelLlave() {
+  var velo = document.getElementById("veloLlave");
+  document.getElementById("campoLlave").value = "";
+  document.getElementById("errorLlave").textContent = "";
+  velo.classList.add("abierto");
+  document.getElementById("campoLlave").focus();
+}
+
+function cerrarCartelLlave() {
+  document.getElementById("veloLlave").classList.remove("abierto");
+}
+
+function probarLlave() {
+  var campo = document.getElementById("campoLlave");
+  if (campo.value === laLlave) {
+    docenteAutorizado = true;
+    cerrarCartelLlave();
+    resolverConsigna();
+    return;
+  }
+  document.getElementById("errorLlave").textContent = "Contrase\u00f1a incorrecta";
+  campo.value = "";
+  campo.focus();
+}
+
+function pedirResolver() {
+  if (docenteAutorizado) {
+    resolverConsigna();
+    return;
+  }
+  abrirCartelLlave();
+}
+
+function resolverConsigna() {
+  var c = consignaElegida();
+  difiriendoLogro = true;
+  if (c.soloPower) {
+    if (c.cadenaPower === "encendido") {
+      correrCadenaPower("apagado");
+      correrCadenaPower("encendido");
+    } else {
+      correrCadenaPower("encendido");
+      correrCadenaPower("apagado");
+    }
+  } else {
+    soltarTodo();
+    if (c.rutas.length) {
+      tenderRutas(c.rutas);
+    }
+    if (c.conSerie) {
+      tenderSerie();
+    }
+    if (c.cadenaPower) {
+      correrCadenaPower("apagado");
+      correrCadenaPower(c.cadenaPower);
+    }
+    if (c.id === "todo") {
+      for (var i = 0; i < 8; i++) {
+        fantasmas[i] = false;
+        pintarFantasma(i);
+      }
+    }
+    refrescarCables();
+  }
+  ultimoDetalle = "Resuelto: " + c.titulo;
+  apilarEstado();
+  difiriendoLogro = false;
+  revisarTodo();
+  verificarConsigna();
+}
+
+function verificarConsigna() {
+  var c = consignaElegida();
+  var caja = document.getElementById("resultadoConsigna");
+  var faltan = [];
+  var i;
+  if (c.soloPower) {
+    if (cadenaPowerLista(c.cadenaPower)) {
+      caja.innerHTML = "<b>Consigna cumplida.</b> " + c.detalle;
+      return;
+    }
+    var sueltos = pasosPowerFuera(c.cadenaPower);
+    var relato = "<b>Todav\u00eda no.</b><ul>";
+    for (i = 0; i < sueltos.length && i < 5; i++) {
+      relato = relato + "<li>" + sueltos[i] + "</li>";
+    }
+    caja.innerHTML = relato + "</ul>";
+    return;
+  }
+  for (i = 0; i < c.rutas.length; i++) {
+    if (!unePuntos(c.rutas[i][0], c.rutas[i][1])) {
+      faltan.push(buscarPunto(c.rutas[i][0]).rotulo + " \u2192 " + buscarPunto(c.rutas[i][1]).rotulo);
+    }
+  }
+  if (c.conSerie) {
+    var puestas = seriesArmadas();
+    for (i = 0; i < cadenaSerie.length; i++) {
+      var esta = false;
+      for (var j = 0; j < puestas.length; j++) {
+        if (puestas[j] === cadenaSerie[i].insert) {
+          esta = true;
+        }
+      }
+      if (!esta) {
+        faltan.push("Cable Y en " + buscarPunto(cadenaSerie[i].insert).rotulo + " hacia el compresor");
+      }
+    }
+  }
+  if (c.cadenaPower && !cadenaPowerLista(c.cadenaPower)) {
+    var flojos = pasosPowerFuera(c.cadenaPower);
+    faltan.push(flojos.length ? flojos[0] : "Cadena de encendido en orden");
+  }
+  if (!faltan.length) {
+    caja.innerHTML = "<b>Consigna cumplida.</b> " + c.detalle;
+    return;
+  }
+  var total = c.rutas.length + (c.conSerie ? cadenaSerie.length : 0) + (c.cadenaPower ? 1 : 0);
+  var salida = "<b>" + (total - faltan.length) + " de " + total + " conexiones.</b><ul>";
+  for (i = 0; i < faltan.length && i < 6; i++) {
+    salida = salida + "<li>" + faltan[i] + "</li>";
+  }
+  if (faltan.length > 6) {
+    salida = salida + "<li>y " + (faltan.length - 6) + " m\u00e1s</li>";
+  }
+  caja.innerHTML = salida + "</ul>";
+}
+
+function armarSelectorConsignas() {
+  rehacerSelectorConsignas();
+  var sel = document.getElementById("selectorConsigna");
+  sel.addEventListener("change", function () {
+    document.getElementById("resultadoConsigna").textContent = consignaElegida().detalle;
+    refrescarGuia();
+    refrescarComparacion();
+    anotarBitacora("Eligi\u00f3 la consigna " + consignaElegida().titulo);
+  });
+  document.getElementById("resultadoConsigna").textContent = consignas[0].detalle;
+}
+
+function textoPatchList() {
+  var lineas = [];
+  lineas.push("PATCH LIST - Conectividad de Estudio - Mimetika");
+  lineas.push("Generado: " + new Date().toLocaleString("es-AR"));
+  lineas.push("");
+  var puestos = 0;
+  for (var i = 0; i < cables.length; i++) {
+    var relato = relatarCable(cables[i]);
+    if (relato) {
+      lineas.push("  " + relato);
+      puestos = puestos + 1;
+    }
+  }
+  if (!puestos) {
+    lineas.push("  Sin conexiones armadas.");
+  }
+  lineas.push("");
+  var vivos = [];
+  for (i = 0; i < 8; i++) {
+    if (fantasmas[i]) {
+      vivos.push(i + 1);
+    }
+  }
+  lineas.push("Phantom Power +48V: " + (vivos.length ? "canales " + vivos.join(", ") : "ningun canal"));
+  var prendidos = [];
+  for (i = 0; i < ordenEncendido.length; i++) {
+    if (grupoEncendido(ordenEncendido[i])) {
+      prendidos.push(ordenEncendido[i]);
+    }
+  }
+  lineas.push("Equipos encendidos: " + (prendidos.length ? prendidos.join(", ") : "ninguno"));
+  propagarSenal();
+  if (estaSonando("Izq") && estaSonando("Der")) {
+    lineas.push("Senal en el monitoreo: suena en ambos monitores");
+  } else if (estaSonando("Izq") || estaSonando("Der")) {
+    lineas.push("Senal en el monitoreo: suena en un solo monitor");
+  } else if (conSenal.monitorIzq || conSenal.monitorDer) {
+    lineas.push("Senal en el monitoreo: llega al conector pero el monitor esta apagado");
+  } else {
+    lineas.push("Senal en el monitoreo: no llega");
+  }
+  if (cadenaPowerLista("encendido")) {
+    lineas.push("Cadena de encendido: en orden");
+  } else if (prendidos.length === 4) {
+    lineas.push("Cadena de encendido: fuera de orden");
+  } else if (cadenaPowerLista("apagado")) {
+    lineas.push("Cadena de apagado: en orden");
+  } else {
+    lineas.push("Cadena de encendido: incompleta");
+  }
+  lineas.push("Cables en uso: " + puestos + " de " + cables.length);
+  lineas.push("");
+  lineas.push("OBJETIVOS");
+  lineas.push("  Monitoreo: " + rutasCumplidas(cadenaMonitoreo) + "/2");
+  lineas.push("  Reproduccion de senal: " + rutasCumplidas(cadenaReproduccion) + "/8");
+  lineas.push("  Conexion USB: " + rutasCumplidas(cadenaUsb) + "/1");
+  lineas.push("  Proceso en paralelo (reverb): " + rutasCumplidas(cadenaParalelo) + "/3");
+  lineas.push("  Proceso en serie (dinamica): " + seriesArmadas().length + "/2");
+  return lineas.join("\n");
+}
+
+function bajarArchivo(bloque, nombre) {
+  var enlace = document.createElement("a");
+  enlace.href = URL.createObjectURL(bloque);
+  enlace.download = nombre;
+  document.body.appendChild(enlace);
+  enlace.click();
+  document.body.removeChild(enlace);
+  URL.revokeObjectURL(enlace.href);
+}
+
+function exportarPatchList() {
+  bajarArchivo(new Blob([textoPatchList()], { type: "text/plain;charset=utf-8" }), "patch-list-mimetika.txt");
+  ultimoDetalle = "Patch list exportada";
+  revisarTodo();
+}
+
+function svgSuelto() {
+  var copia = lienzo.cloneNode(true);
+  copia.setAttribute("viewBox", "0 0 2040 1200");
+  copia.setAttribute("width", 2040);
+  copia.setAttribute("height", 1200);
+  copia.setAttribute("xmlns", NS);
+  var fondo = document.createElementNS(NS, "rect");
+  fondo.setAttribute("x", 0);
+  fondo.setAttribute("y", 0);
+  fondo.setAttribute("width", 2040);
+  fondo.setAttribute("height", 1200);
+  fondo.setAttribute("fill", "#F5EBE0");
+  copia.insertBefore(fondo, copia.firstChild);
+  var sueltos = copia.querySelectorAll(".pulso");
+  var i;
+  for (i = 0; i < sueltos.length; i++) {
+    sueltos[i].setAttribute("opacity", 0);
+  }
+  var brotes = copia.querySelectorAll(".chispa");
+  for (i = 0; i < brotes.length; i++) {
+    brotes[i].setAttribute("opacity", brotes[i].getAttribute("class").indexOf("viva") >= 0 ? 0.95 : 0);
+  }
+  var aros = copia.querySelectorAll(".aro");
+  for (i = 0; i < aros.length; i++) {
+    aros[i].setAttribute("opacity", 0);
+  }
+  return new XMLSerializer().serializeToString(copia);
+}
+
+function exportarSvg() {
+  bajarArchivo(new Blob([svgSuelto()], { type: "image/svg+xml;charset=utf-8" }), "conectividad-mimetika.svg");
+  ultimoDetalle = "Diagrama exportado en SVG";
+  revisarTodo();
+}
+
+function lienzoAImagen(listo) {
+  var crudo = svgSuelto();
+  var url = "data:image/svg+xml;base64," + window.btoa(unescape(encodeURIComponent(crudo)));
+  var imagen = new Image();
+  imagen.onload = function () {
+    var tela = document.createElement("canvas");
+    tela.width = 2040;
+    tela.height = 1200;
+    var pincel = tela.getContext("2d");
+    pincel.fillStyle = "#F5EBE0";
+    pincel.fillRect(0, 0, 2040, 1200);
+    pincel.drawImage(imagen, 0, 0);
+    listo(tela);
+  };
+  imagen.onerror = function () {
+    listo(null);
+  };
+  imagen.src = url;
+}
+
+function exportarPng() {
+  lienzoAImagen(function (tela) {
+    if (!tela) {
+      ultimoDetalle = "No se pudo armar el PNG";
+      revisarTodo();
+      return;
+    }
+    tela.toBlob(function (bloque) {
+      bajarArchivo(bloque, "conectividad-mimetika.png");
+      ultimoDetalle = "Diagrama exportado en PNG";
+      revisarTodo();
+    });
+  });
+}
+
+function exportarPdf() {
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    ultimoDetalle = "No carg\u00f3 la librer\u00eda de PDF: prob\u00e1 con PNG o revis\u00e1 la conexi\u00f3n";
+    revisarTodo();
+    return;
+  }
+  lienzoAImagen(function (tela) {
+    if (!tela) {
+      ultimoDetalle = "No se pudo armar el PDF";
+      revisarTodo();
+      return;
+    }
+    var doc = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    doc.setFontSize(13);
+    doc.text("Conectividad de Estudio - Mimetika", 14, 14);
+    doc.addImage(tela.toDataURL("image/png"), "PNG", 14, 20, 269, 158);
+    doc.addPage();
+    doc.setFontSize(9);
+    var lineas = textoPatchList().split("\n");
+    var y = 16;
+    for (var i = 0; i < lineas.length; i++) {
+      doc.text(lineas[i], 14, y);
+      y = y + 5;
+      if (y > 195) {
+        doc.addPage();
+        y = 16;
+      }
+    }
+    doc.save("conectividad-mimetika.pdf");
+    ultimoDetalle = "Diagrama y patch list exportados en PDF";
+    revisarTodo();
+  });
+}
+
+function abrirBase(listo) {
+  if (!window.indexedDB) {
+    listo(null);
+    return;
+  }
+  var pedido = window.indexedDB.open("mimetikaConectividad", 3);
+  pedido.onupgradeneeded = function (evento) {
+    var db = evento.target.result;
+    if (!db.objectStoreNames.contains("patches")) {
+      db.createObjectStore("patches", { keyPath: "nombre" });
+    }
+    if (!db.objectStoreNames.contains("actas")) {
+      db.createObjectStore("actas", { keyPath: "id", autoIncrement: true });
+    }
+    if (!db.objectStoreNames.contains("consignas")) {
+      db.createObjectStore("consignas", { keyPath: "titulo" });
+    }
+  };
+  pedido.onsuccess = function (evento) {
+    baseDatos = evento.target.result;
+    listo(baseDatos);
+  };
+  pedido.onerror = function () {
+    listo(null);
+  };
+}
+
+function listarPresets() {
+  var sel = document.getElementById("selectorPreset");
+  while (sel.firstChild) {
+    sel.removeChild(sel.firstChild);
+  }
+  if (!baseDatos) {
+    var av = document.createElement("option");
+    av.textContent = "Sin almacenamiento";
+    sel.appendChild(av);
+    return;
+  }
+  var trans = baseDatos.transaction("patches", "readonly");
+  var pedido = trans.objectStore("patches").getAllKeys();
+  pedido.onsuccess = function () {
+    var claves = pedido.result;
+    if (!claves.length) {
+      var vacio = document.createElement("option");
+      vacio.textContent = "Todav\u00eda no hay patches";
+      sel.appendChild(vacio);
+      return;
+    }
+    for (var i = 0; i < claves.length; i++) {
+      var op = document.createElement("option");
+      op.value = claves[i];
+      op.textContent = claves[i];
+      sel.appendChild(op);
+    }
+  };
+}
+
+function guardarPreset() {
+  var campo = document.getElementById("nombrePreset");
+  var nombre = campo.value.trim();
+  if (!nombre) {
+    ultimoDetalle = "Pon\u00e9le un nombre al patch antes de guardar";
+    revisarTodo();
+    return;
+  }
+  if (!baseDatos) {
+    ultimoDetalle = "Este navegador no deja guardar patches";
+    revisarTodo();
+    return;
+  }
+  var trans = baseDatos.transaction("patches", "readwrite");
+  trans.objectStore("patches").put({ nombre: nombre, foto: retratoActual() });
+  trans.oncomplete = function () {
+    campo.value = "";
+    listarPresets();
+    ultimoDetalle = "Patch guardado como " + nombre;
+    revisarTodo();
+  };
+}
+
+function cargarPreset() {
+  var sel = document.getElementById("selectorPreset");
+  if (!baseDatos || !sel.value) {
+    return;
+  }
+  var trans = baseDatos.transaction("patches", "readonly");
+  var pedido = trans.objectStore("patches").get(sel.value);
+  pedido.onsuccess = function () {
+    if (!pedido.result) {
+      return;
+    }
+    apagarFlujo();
+    calzarRetrato(pedido.result.foto);
+    apilarEstado();
+    ultimoDetalle = "Patch cargado: " + sel.value;
+    revisarTodo();
+  };
+}
+
+function borrarPreset() {
+  var sel = document.getElementById("selectorPreset");
+  if (!baseDatos || !sel.value) {
+    return;
+  }
+  var nombre = sel.value;
+  var trans = baseDatos.transaction("patches", "readwrite");
+  trans.objectStore("patches").delete(nombre);
+  trans.oncomplete = function () {
+    listarPresets();
+    ultimoDetalle = "Patch borrado: " + nombre;
+    revisarTodo();
+  };
+}
+
+function aplicarVista() {
+  lienzo.setAttribute("viewBox", vista.x.toFixed(1) + " " + vista.y.toFixed(1) + " " +
+    vista.w.toFixed(1) + " " + vista.h.toFixed(1));
+}
+
+function escalarVista(factor, focoX, focoY) {
+  var nuevoAncho = vista.w * factor;
+  if (nuevoAncho < 420) {
+    nuevoAncho = 420;
+  }
+  if (nuevoAncho > 3000) {
+    nuevoAncho = 3000;
+  }
+  var real = nuevoAncho / vista.w;
+  vista.x = focoX - (focoX - vista.x) * real;
+  vista.y = focoY - (focoY - vista.y) * real;
+  vista.w = vista.w * real;
+  vista.h = vista.h * real;
+  aplicarVista();
+}
+
+function encuadrar() {
+  vista = { x: 0, y: 0, w: 2040, h: 1200 };
+  aplicarVista();
+}
+
+function rodarRueda(evento) {
+  evento.preventDefault();
+  var pos = aCoordenadasLienzo(evento);
+  escalarVista(evento.deltaY > 0 ? 1.14 : 0.88, pos.x, pos.y);
+}
+
+function arrancarPaneo(evento) {
+  if (arrastre) {
+    return;
+  }
+  paneo = {
+    pantallaX: evento.clientX,
+    pantallaY: evento.clientY,
+    vistaX: vista.x,
+    vistaY: vista.y
+  };
+  lienzo.classList.add("paneando");
+}
+
+function pasosDeConsigna(c) {
+  var lista = [];
+  var i;
+  for (i = 0; i < c.rutas.length; i++) {
+    lista.push({ clase: "ruta", uno: c.rutas[i][0], otro: c.rutas[i][1] });
+  }
+  if (c.conSerie) {
+    for (i = 0; i < cadenaSerie.length; i++) {
+      lista.push({ clase: "serie", pieza: cadenaSerie[i] });
+    }
+  }
+  if (c.cadenaPower) {
+    var orden = c.cadenaPower === "encendido" ? ordenEncendido : ordenApagado;
+    for (i = 0; i < orden.length; i++) {
+      lista.push({ clase: "power", grupo: orden[i], modo: c.cadenaPower });
+    }
+  }
+  return lista;
+}
+
+function pasoHecho(paso) {
+  if (paso.clase === "ruta") {
+    return unePuntos(paso.uno, paso.otro);
+  }
+  if (paso.clase === "serie") {
+    var puestas = seriesArmadas();
+    for (var i = 0; i < puestas.length; i++) {
+      if (puestas[i] === paso.pieza.insert) {
+        return true;
+      }
+    }
+    return false;
+  }
+  return grupoEncendido(paso.grupo) === (paso.modo === "encendido");
+}
+
+function limpiarGuia() {
+  var capa = document.getElementById("capaGuia");
+  while (capa.firstChild) {
+    capa.removeChild(capa.firstChild);
+  }
+}
+
+function marcarGuia(ids) {
+  var capa = document.getElementById("capaGuia");
+  for (var i = 0; i < ids.length; i++) {
+    var p = buscarPunto(ids[i]);
+    if (!p) {
+      continue;
+    }
+    var aro = nodo("circle", {
+      cx: p.x, cy: p.y, r: p.tipo === "xlr3" ? 22 : 16,
+      fill: "none", stroke: "#B85C50", "stroke-width": 3,
+      "pointer-events": "none"
+    }, capa);
+    var late = nodo("animate", {
+      attributeName: "r",
+      values: (p.tipo === "xlr3" ? "22;28;22" : "16;22;16"),
+      dur: "1.2s", repeatCount: "indefinite"
+    }, aro);
+    nodo("animate", {
+      attributeName: "opacity", values: "1;0.3;1",
+      dur: "1.2s", repeatCount: "indefinite"
+    }, aro);
+  }
+}
+
+function refrescarGuia() {
+  var caja = document.getElementById("pasoGuiado");
+  limpiarGuia();
+  if (!guiando) {
+    caja.classList.remove("activo");
+    return;
+  }
+  caja.classList.add("activo");
+  var c = consignaElegida();
+  var lista = pasosDeConsigna(c);
+  var hechos = 0;
+  var pendiente = null;
+  var i;
+  for (i = 0; i < lista.length; i++) {
+    if (pasoHecho(lista[i])) {
+      hechos = hechos + 1;
+    } else if (!pendiente) {
+      pendiente = lista[i];
+    }
+  }
+  if (!pendiente) {
+    caja.innerHTML = "<b>Consigna completa.</b> Los " + lista.length + " pasos est\u00e1n hechos.";
+    return;
+  }
+  var cabeza = "<b>Paso " + (hechos + 1) + " de " + lista.length + ".</b> ";
+  if (pendiente.clase === "ruta") {
+    var pa = buscarPunto(pendiente.uno);
+    var pb = buscarPunto(pendiente.otro);
+    caja.innerHTML = cabeza + "Conect\u00e1 <b>" + pa.rotulo + "</b> con <b>" + pb.rotulo + "</b>.";
+    marcarGuia([pendiente.uno, pendiente.otro]);
+    return;
+  }
+  if (pendiente.clase === "serie") {
+    caja.innerHTML = cabeza + "Tom\u00e1 un cable Y: el tronco en <b>" +
+      buscarPunto(pendiente.pieza.insert).rotulo + "</b>, la rama SND en <b>" +
+      buscarPunto(pendiente.pieza.entra).rotulo + "</b> y la RTN en <b>" +
+      buscarPunto(pendiente.pieza.vuelve).rotulo + "</b>.";
+    marcarGuia([pendiente.pieza.insert, pendiente.pieza.entra, pendiente.pieza.vuelve]);
+    return;
+  }
+  if (pendiente.grupo === "nivel") {
+    caja.innerHTML = cabeza + (pendiente.modo === "encendido"
+      ? "Sub\u00ed el <b>nivel</b> de los dos monitores."
+      : "Baj\u00e1 el <b>nivel</b> de los dos monitores a cero.");
+    return;
+  }
+  caja.innerHTML = cabeza + (pendiente.modo === "encendido" ? "Encend\u00e9 " : "Apag\u00e1 ") +
+    "<b>" + nombresPower[pendiente.grupo] + "</b>.";
+}
+
+function limpiarComparacion() {
+  var capa = document.getElementById("capaComparar");
+  while (capa.firstChild) {
+    capa.removeChild(capa.firstChild);
+  }
+}
+
+function trazoFantasma(capa, pa, pb, tono, guion) {
+  var k = controlesTramo(pa.x, pa.y, pb.x, pb.y, 60);
+  nodo("path", {
+    d: trazoTramo(pa.x, pa.y, pb.x, pb.y, k),
+    fill: "none", stroke: tono, "stroke-width": 3.4,
+    "stroke-dasharray": guion, "stroke-linecap": "round",
+    opacity: 0.75, class: "fantasmaRuta"
+  }, capa);
+  nodo("circle", { cx: pa.x, cy: pa.y, r: 6, fill: tono, opacity: 0.75, class: "fantasmaRuta" }, capa);
+  nodo("circle", { cx: pb.x, cy: pb.y, r: 6, fill: tono, opacity: 0.75, class: "fantasmaRuta" }, capa);
+}
+
+function alternarComparacion() {
+  comparando = !comparando;
+  document.getElementById("botonComparar").textContent = comparando ? "Cerrar comparaci\u00f3n" : "Comparar";
+  refrescarComparacion();
+}
+
+function refrescarComparacion() {
+  limpiarComparacion();
+  if (!comparando) {
+    return;
+  }
+  var capa = document.getElementById("capaComparar");
+  var c = consignaElegida();
+  var lista = pasosDeConsigna(c);
+  var faltan = 0;
+  var sobran = 0;
+  var i;
+  for (i = 0; i < lista.length; i++) {
+    if (pasoHecho(lista[i])) {
+      continue;
+    }
+    if (lista[i].clase === "ruta") {
+      trazoFantasma(capa, buscarPunto(lista[i].uno), buscarPunto(lista[i].otro), "#9BB08F", "10 6");
+      faltan = faltan + 1;
+    }
+    if (lista[i].clase === "serie") {
+      trazoFantasma(capa, buscarPunto(lista[i].pieza.insert), buscarPunto(lista[i].pieza.entra), "#9BB08F", "10 6");
+      trazoFantasma(capa, buscarPunto(lista[i].pieza.vuelve), buscarPunto(lista[i].pieza.insert), "#9BB08F", "10 6");
+      faltan = faltan + 1;
+    }
+  }
+  for (i = 0; i < cables.length; i++) {
+    var cable = cables[i];
+    if (cable.esY || !cable.a.punto || !cable.b.punto) {
+      continue;
+    }
+    var esperado = false;
+    for (var j = 0; j < lista.length; j++) {
+      if (lista[j].clase !== "ruta") {
+        continue;
+      }
+      if ((lista[j].uno === cable.a.punto.id && lista[j].otro === cable.b.punto.id) ||
+          (lista[j].otro === cable.a.punto.id && lista[j].uno === cable.b.punto.id)) {
+        esperado = true;
+      }
+    }
+    if (!esperado) {
+      nodo("circle", {
+        cx: cable.a.punto.x, cy: cable.a.punto.y, r: 15,
+        fill: "none", stroke: "#B85C50", "stroke-width": 3, opacity: 0.8, class: "fantasmaRuta"
+      }, capa);
+      nodo("circle", {
+        cx: cable.b.punto.x, cy: cable.b.punto.y, r: 15,
+        fill: "none", stroke: "#B85C50", "stroke-width": 3, opacity: 0.8, class: "fantasmaRuta"
+      }, capa);
+      sobran = sobran + 1;
+    }
+  }
+  var caja = document.getElementById("resultadoConsigna");
+  var texto = "<b>Comparaci\u00f3n con la soluci\u00f3n.</b><ul>";
+  texto = texto + "<li>En <b>verde punteado</b>: " + (faltan ? faltan + " conexi\u00f3n" + (faltan === 1 ? "" : "es") + " que falta" + (faltan === 1 ? "" : "n") : "nada, est\u00e1n todas") + ".</li>";
+  texto = texto + "<li>En <b>terracota</b>: " + (sobran ? sobran + " cable" + (sobran === 1 ? "" : "s") + " que no pertenece" + (sobran === 1 ? "" : "n") + " a esta consigna" : "ning\u00fan cable de m\u00e1s") + ".</li>";
+  caja.innerHTML = texto + "</ul>";
+}
+
+function alternarGuiado() {
+  guiando = !guiando;
+  document.getElementById("botonGuiado").textContent = guiando ? "Salir del guiado" : "Modo guiado";
+  refrescarGuia();
+}
+
+function rutasDelLienzo() {
+  var lista = [];
+  var i;
+  for (i = 0; i < cables.length; i++) {
+    var c = cables[i];
+    if (c.esY) {
+      continue;
+    }
+    if (c.a.punto && c.b.punto) {
+      var desde = c.a.punto;
+      var hasta = c.b.punto;
+      if (!empujaAfuera(desde) && empujaAfuera(hasta)) {
+        desde = c.b.punto;
+        hasta = c.a.punto;
+      }
+      lista.push([desde.id, hasta.id]);
+    }
+  }
+  return lista;
+}
+
+function abrirNuevaConsigna() {
+  var rutas = rutasDelLienzo();
+  var series = seriesArmadas();
+  var caja = document.getElementById("resumenConsigna");
+  if (!rutas.length && !series.length) {
+    caja.innerHTML = "<p style='color:#B85C50;font-weight:700;font-size:12px;margin:0'>No hay ninguna conexi\u00f3n en el lienzo. Arm\u00e1 el patch primero.</p>";
+  } else {
+    var texto = "<p style='margin:0 0 6px 0;font-size:12px'>Se van a guardar <b>" + rutas.length +
+      "</b> conexi\u00f3n" + (rutas.length === 1 ? "" : "es");
+    if (series.length) {
+      texto = texto + " y <b>" + series.length + "</b> insert" + (series.length === 1 ? "" : "s") + " con cable Y";
+    }
+    caja.innerHTML = texto + ".</p>";
+  }
+  document.getElementById("campoConsigna").value = "";
+  document.getElementById("campoDetalleConsigna").value = "";
+  document.getElementById("veloConsigna").classList.add("abierto");
+  document.getElementById("campoConsigna").focus();
+}
+
+function grabarConsigna() {
+  var titulo = document.getElementById("campoConsigna").value.trim();
+  var detalle = document.getElementById("campoDetalleConsigna").value.trim();
+  if (!titulo) {
+    document.getElementById("resumenConsigna").innerHTML =
+      "<p style='color:#B85C50;font-weight:700;font-size:12px;margin:0'>Falta el t\u00edtulo.</p>";
+    return;
+  }
+  var rutas = rutasDelLienzo();
+  var series = seriesArmadas();
+  if (!rutas.length && !series.length) {
+    return;
+  }
+  var receta = {
+    id: "casera" + new Date().getTime(),
+    titulo: titulo,
+    detalle: detalle || "Consigna armada por el docente.",
+    rutas: rutas,
+    conSerie: series.length > 0,
+    casera: true
+  };
+  consignas.push(receta);
+  consignasCaseras.push(receta);
+  if (baseDatos) {
+    var trans = baseDatos.transaction("consignas", "readwrite");
+    trans.objectStore("consignas").put({ titulo: titulo, receta: JSON.stringify(receta) });
+  }
+  rehacerSelectorConsignas();
+  document.getElementById("selectorConsigna").value = receta.id;
+  document.getElementById("resultadoConsigna").textContent = receta.detalle;
+  document.getElementById("veloConsigna").classList.remove("abierto");
+  ultimoDetalle = "Consigna guardada: " + titulo;
+  anotarBitacora("Cre\u00f3 la consigna " + titulo);
+  revisarTodo();
+}
+
+function rehacerSelectorConsignas() {
+  var sel = document.getElementById("selectorConsigna");
+  var elegido = sel.value;
+  while (sel.firstChild) {
+    sel.removeChild(sel.firstChild);
+  }
+  var i;
+  for (i = 0; i < consignas.length; i++) {
+    if (consignas[i].casera) {
+      continue;
+    }
+    var op = document.createElement("option");
+    op.value = consignas[i].id;
+    op.textContent = consignas[i].titulo;
+    sel.appendChild(op);
+  }
+  if (consignasCaseras.length) {
+    var tapa = document.createElement("optgroup");
+    tapa.label = "Consignas del docente";
+    for (i = 0; i < consignasCaseras.length; i++) {
+      var oq = document.createElement("option");
+      oq.value = consignasCaseras[i].id;
+      oq.textContent = consignasCaseras[i].titulo;
+      tapa.appendChild(oq);
+    }
+    sel.appendChild(tapa);
+  }
+  if (elegido) {
+    sel.value = elegido;
+  }
+}
+
+function traerConsignas() {
+  if (!baseDatos) {
+    return;
+  }
+  var trans = baseDatos.transaction("consignas", "readonly");
+  var pedido = trans.objectStore("consignas").getAll();
+  pedido.onsuccess = function () {
+    var guardadas = pedido.result;
+    for (var i = 0; i < guardadas.length; i++) {
+      var receta = JSON.parse(guardadas[i].receta);
+      consignas.push(receta);
+      consignasCaseras.push(receta);
+    }
+    if (guardadas.length) {
+      rehacerSelectorConsignas();
+    }
+  };
+}
+
+function pedirNombre() {
+  if (examen) {
+    cortarExamen();
+    return;
+  }
+  document.getElementById("campoNombre").value = nombreAlumno;
+  document.getElementById("errorNombre").textContent = "";
+  document.getElementById("veloNombre").classList.add("abierto");
+  document.getElementById("campoNombre").focus();
+}
+
+function confirmarNombre() {
+  var campo = document.getElementById("campoNombre");
+  if (campo.value.trim().length < 3) {
+    document.getElementById("errorNombre").textContent = "Pon\u00e9 al menos tu nombre";
+    campo.focus();
+    return;
+  }
+  nombreAlumno = campo.value.trim();
+  document.getElementById("veloNombre").classList.remove("abierto");
+  arrancarExamen();
+}
+
+function arrancarExamen() {
+  var mazo = [];
+  var i;
+  for (i = 0; i < consignas.length; i++) {
+    if (consignas[i].id !== "todo") {
+      mazo.push(consignas[i]);
+    }
+  }
+  for (i = mazo.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = mazo[i];
+    mazo[i] = mazo[j];
+    mazo[j] = tmp;
+  }
+  examen = {
+    mazo: mazo.slice(0, 3),
+    indice: 0,
+    puntos: [],
+    arranque: new Date().getTime()
+  };
+  guiando = false;
+  document.getElementById("botonGuiado").textContent = "Modo guiado";
+  refrescarGuia();
+  reiniciarTodo();
+  document.getElementById("selectorConsigna").value = examen.mazo[0].id;
+  document.getElementById("selectorConsigna").disabled = true;
+  document.getElementById("botonGuiado").disabled = true;
+  document.getElementById("botonResolver").disabled = true;
+  document.getElementById("botonFalla").disabled = true;
+  document.getElementById("botonExamen").textContent = "Cortar examen";
+  if (relojExamen) {
+    window.clearInterval(relojExamen);
+  }
+  relojExamen = window.setInterval(refrescarExamen, 1000);
+  refrescarExamen();
+}
+
+function tiempoExamen() {
+  if (!examen) {
+    return "00:00";
+  }
+  var seg = Math.floor((new Date().getTime() - examen.arranque) / 1000);
+  var m = Math.floor(seg / 60);
+  var s = seg % 60;
+  return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+}
+
+function refrescarExamen() {
+  var caja = document.getElementById("cajaExamen");
+  if (!examen) {
+    caja.innerHTML = "";
+    return;
+  }
+  var c = examen.mazo[examen.indice];
+  caja.innerHTML = '<div class="tarjetaExamen">' +
+    '<span class="reloj">' + tiempoExamen() + '</span>' +
+    '<span class="marcador">consigna ' + (examen.indice + 1) + ' de ' + examen.mazo.length + '</span>' +
+    '<div class="consignaExamen"><b>' + c.titulo + '</b><br>' + c.detalle + '</div>' +
+    '</div>' +
+    '<div class="botonera"><button id="botonEntregar" type="button" class="suave">Entregar consigna</button></div>';
+  var boton = document.getElementById("botonEntregar");
+  if (boton) {
+    boton.addEventListener("click", entregarConsigna);
+  }
+}
+
+function puntajeDeConsigna(c) {
+  var lista = pasosDeConsigna(c);
+  var hechos = 0;
+  for (var i = 0; i < lista.length; i++) {
+    if (pasoHecho(lista[i])) {
+      hechos = hechos + 1;
+    }
+  }
+  return { hechos: hechos, total: lista.length };
+}
+
+function entregarConsigna() {
+  if (!examen) {
+    return;
+  }
+  var c = examen.mazo[examen.indice];
+  var p = puntajeDeConsigna(c);
+  examen.puntos.push({ titulo: c.titulo, hechos: p.hechos, total: p.total, tiempo: tiempoExamen() });
+  examen.indice = examen.indice + 1;
+  if (examen.indice >= examen.mazo.length) {
+    cerrarExamen();
+    return;
+  }
+  reiniciarTodo();
+  document.getElementById("selectorConsigna").value = examen.mazo[examen.indice].id;
+  document.getElementById("resultadoConsigna").textContent = examen.mazo[examen.indice].detalle;
+  refrescarExamen();
+}
+
+function cerrarExamen() {
+  if (relojExamen) {
+    window.clearInterval(relojExamen);
+    relojExamen = null;
+  }
+  var hechos = 0;
+  var total = 0;
+  var i;
+  for (i = 0; i < examen.puntos.length; i++) {
+    hechos = hechos + examen.puntos[i].hechos;
+    total = total + examen.puntos[i].total;
+  }
+  var nota = total ? Math.round(hechos / total * 100) : 0;
+  var lista = "<ul>";
+  for (i = 0; i < examen.puntos.length; i++) {
+    lista = lista + "<li><b>" + examen.puntos[i].titulo + "</b>: " +
+      examen.puntos[i].hechos + " de " + examen.puntos[i].total + " (" + examen.puntos[i].tiempo + ")</li>";
+  }
+  lista = lista + "</ul>";
+  examen.nota = nota;
+  examen.duracion = tiempoExamen();
+  document.getElementById("selectorConsigna").disabled = false;
+  document.getElementById("botonGuiado").disabled = false;
+  document.getElementById("botonResolver").disabled = false;
+  document.getElementById("botonFalla").disabled = false;
+  document.getElementById("botonExamen").textContent = "Tomar examen";
+  document.getElementById("selloLogro").textContent = nota >= 60 ? "\u2713" : "!";
+  document.getElementById("rotuloLogro").textContent = nombreAlumno + " \u00b7 " + examen.duracion;
+  document.getElementById("tituloLogro").textContent = nota + " sobre 100";
+  document.getElementById("cuerpoLogro").innerHTML = lista +
+    '<div class="botonera" style="justify-content:center"><button id="botonActa" type="button" class="hueca">Bajar acta CSV</button></div>';
+  document.getElementById("veloLogro").classList.add("abierto");
+  var acta = document.getElementById("botonActa");
+  if (acta) {
+    acta.addEventListener("click", bajarActa);
+  }
+  archivarActa();
+  anotarBitacora("Termin\u00f3 el examen con " + nota + " sobre 100");
+  document.getElementById("cajaExamen").innerHTML = "";
+}
+
+function cortarExamen() {
+  if (!examen) {
+    arrancarExamen();
+    return;
+  }
+  if (relojExamen) {
+    window.clearInterval(relojExamen);
+    relojExamen = null;
+  }
+  examen = null;
+  document.getElementById("selectorConsigna").disabled = false;
+  document.getElementById("botonGuiado").disabled = false;
+  document.getElementById("botonResolver").disabled = false;
+  document.getElementById("botonFalla").disabled = false;
+  document.getElementById("botonExamen").textContent = "Tomar examen";
+  document.getElementById("cajaExamen").innerHTML = "";
+  ultimoDetalle = "Examen cortado";
+  revisarTodo();
+}
+
+function bajarActa() {
+  if (!examen) {
+    return;
+  }
+  var lineas = ["alumno;fecha;consigna;logrado;total;porcentaje;tiempo"];
+  var fecha = new Date().toLocaleString("es-AR");
+  var i;
+  for (i = 0; i < examen.puntos.length; i++) {
+    var p = examen.puntos[i];
+    lineas.push(nombreAlumno + ";" + fecha + ";" + p.titulo + ";" + p.hechos + ";" + p.total + ";" +
+      Math.round(p.hechos / p.total * 100) + ";" + p.tiempo);
+  }
+  lineas.push(nombreAlumno + ";" + fecha + ";TOTAL;;;" + examen.nota + ";" + examen.duracion);
+  bajarArchivo(new Blob([lineas.join("\n")], { type: "text/csv;charset=utf-8" }),
+    "acta-" + nombreAlumno.replace(/[^a-zA-Z0-9]/g, "-").toLowerCase() + ".csv");
+}
+
+function archivarActa() {
+  if (!baseDatos || !examen) {
+    return;
+  }
+  var trans = baseDatos.transaction("actas", "readwrite");
+  trans.objectStore("actas").add({
+    alumno: nombreAlumno,
+    fecha: new Date().toLocaleString("es-AR"),
+    nota: examen.nota,
+    duracion: examen.duracion,
+    detalle: JSON.stringify(examen.puntos),
+    pistas: pistasDadas
+  });
+}
+
+function bajarPlanilla() {
+  if (!baseDatos) {
+    ultimoDetalle = "Este navegador no guarda actas";
+    revisarTodo();
+    return;
+  }
+  var trans = baseDatos.transaction("actas", "readonly");
+  var pedido = trans.objectStore("actas").getAll();
+  pedido.onsuccess = function () {
+    var actas = pedido.result;
+    if (!actas.length) {
+      ultimoDetalle = "Todav\u00eda no hay actas guardadas";
+      revisarTodo();
+      return;
+    }
+    var lineas = ["alumno;fecha;nota;duracion;consigna;logrado;total"];
+    var i;
+    var j;
+    for (i = 0; i < actas.length; i++) {
+      var a = actas[i];
+      var partes = JSON.parse(a.detalle);
+      for (j = 0; j < partes.length; j++) {
+        lineas.push(a.alumno + ";" + a.fecha + ";" + a.nota + ";" + a.duracion + ";" +
+          partes[j].titulo + ";" + partes[j].hechos + ";" + partes[j].total);
+      }
+    }
+    bajarArchivo(new Blob([lineas.join("\n")], { type: "text/csv;charset=utf-8" }), "planilla-conectividad.csv");
+    ultimoDetalle = "Planilla con " + actas.length + (actas.length === 1 ? " acta" : " actas");
+    revisarTodo();
+  };
+}
+
+function guardarEnElNavegador() {
+  if (!appLista || !window.localStorage) {
+    return;
+  }
+  try {
+    window.localStorage.setItem("mimetikaConectividadUltimo", retratoActual());
+  } catch (falla) {
+    return;
+  }
+}
+
+function traerDelNavegador() {
+  if (window.location.hash && window.location.hash.length > 3) {
+    try {
+      var crudo = window.decodeURIComponent(window.escape(window.atob(window.location.hash.slice(1))));
+      calzarRetrato(crudo);
+      ultimoDetalle = "Patch abierto desde el enlace";
+      revisarTodo();
+      return;
+    } catch (rota) {
+      ultimoDetalle = "";
+    }
+  }
+  if (!window.localStorage) {
+    return;
+  }
+  var foto = window.localStorage.getItem("mimetikaConectividadUltimo");
+  if (!foto) {
+    return;
+  }
+  try {
+    calzarRetrato(foto);
+  } catch (falla) {
+    return;
+  }
+}
+
+function copiarEnlace() {
+  var crudo = window.btoa(window.unescape(window.encodeURIComponent(retratoActual())));
+  var enlace = window.location.href.split("#")[0] + "#" + crudo;
+  if (window.navigator.clipboard && window.navigator.clipboard.writeText) {
+    window.navigator.clipboard.writeText(enlace);
+    ultimoDetalle = "Enlace copiado: cualquiera que lo abra ve este patch";
+  } else {
+    window.location.hash = crudo;
+    ultimoDetalle = "Enlace armado en la barra de direcciones";
+  }
+  revisarTodo();
+}
+
+function alternarProyector() {
+  enProyector = !enProyector;
+  if (enProyector) {
+    document.body.classList.add("proyector");
+  } else {
+    document.body.classList.remove("proyector");
+  }
+}
+
+function atajoDeTeclado(evento) {
+  if (evento.target && (evento.target.tagName === "INPUT" || evento.target.tagName === "SELECT")) {
+    return;
+  }
+  if (evento.ctrlKey || evento.metaKey || evento.altKey) {
+    return;
+  }
+  var tecla = evento.key.toLowerCase();
+  if (tecla === "v") {
+    verificarConsigna();
+  }
+  if (tecla === "g") {
+    alternarGuiado();
+  }
+  if (tecla === "f") {
+    sembrarFalla();
+  }
+  if (tecla === "p") {
+    alternarProyector();
+  }
+  if (tecla === "c") {
+    alternarComparacion();
+  }
+  if (tecla === "z") {
+    deshacer();
+  }
+  if (tecla === "y") {
+    rehacer();
+  }
+  if (tecla === "e") {
+    encuadrar();
+  }
+}
+
+function anotarBitacora(texto, malo) {
+  if (!appLista) {
+    return;
+  }
+  var seg = Math.floor((new Date().getTime() - arranqueSesion) / 1000);
+  var m = Math.floor(seg / 60);
+  var s = seg % 60;
+  bitacora.push({
+    reloj: (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s,
+    texto: texto,
+    malo: malo === true
+  });
+  if (bitacora.length > 400) {
+    bitacora.shift();
+  }
+}
+
+function abrirBitacora() {
+  var caja = document.getElementById("listaBitacora");
+  if (!bitacora.length) {
+    caja.innerHTML = "<p style='margin:0;font-size:12px;color:#9d8a6c'>Todav\u00eda no hiciste nada en esta sesi\u00f3n.</p>";
+  } else {
+    var lista = "<ol>";
+    for (var i = 0; i < bitacora.length; i++) {
+      lista = lista + "<li class='" + (bitacora[i].malo ? "malo" : "") + "'><b>" +
+        bitacora[i].reloj + "</b> &middot; " + bitacora[i].texto + "</li>";
+    }
+    caja.innerHTML = lista + "</ol>";
+  }
+  document.getElementById("veloBitacora").classList.add("abierto");
+  caja.scrollTop = caja.scrollHeight;
+}
+
+function bajarBitacora() {
+  var lineas = ["BITACORA DE SESION - Conectividad de Estudio - Mimetika"];
+  lineas.push("Alumno: " + (nombreAlumno || "sin nombre"));
+  lineas.push("Fecha: " + new Date().toLocaleString("es-AR"));
+  lineas.push("");
+  for (var i = 0; i < bitacora.length; i++) {
+    lineas.push("  " + bitacora[i].reloj + "  " + bitacora[i].texto.replace(/<[^>]+>/g, ""));
+  }
+  bajarArchivo(new Blob([lineas.join("\n")], { type: "text/plain;charset=utf-8" }), "bitacora-conectividad.txt");
+}
+
+function dibujoOnda(clave) {
+  if (clave === "cable") {
+    return '<svg viewBox="0 0 300 76" xmlns="http://www.w3.org/2000/svg">' +
+      '<circle cx="60" cy="38" r="13" fill="none" stroke="#9BB08F" stroke-width="2.6"/>' +
+      '<circle cx="60" cy="38" r="8" fill="url(#nada)" stroke="#2b2b2b" stroke-width="1"/>' +
+      '<circle cx="60" cy="38" r="4" fill="#0d0d0d"/>' +
+      '<path d="M 72 38 C 130 78 170 78 228 38" fill="none" stroke="#2C2416" stroke-width="4.6" stroke-linecap="round"/>' +
+      '<rect x="228" y="34" width="12" height="8" rx="2" fill="#2C2416" stroke="#2b2b2b"/>' +
+      '<rect x="240" y="35.6" width="11" height="4.8" rx="1.6" fill="#d8d8d8" stroke="#2b2b2b"/>' +
+      '<text x="60" y="68" font-family="DM Sans" font-size="9" fill="#8B6F47" text-anchor="middle">conector libre</text>' +
+      '<text x="240" y="68" font-family="DM Sans" font-size="9" fill="#8B6F47" text-anchor="middle">punta del cable</text></svg>';
+  }
+  if (clave === "chispa") {
+    return '<svg viewBox="0 0 300 60" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M 20 34 C 90 58 210 58 280 34" fill="none" stroke="#2C2416" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M 20 34 C 90 58 210 58 280 34" fill="none" stroke="#9BB08F" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 34"/>' +
+      '<text x="150" y="18" font-family="DM Sans" font-size="10" font-weight="700" fill="#5f7350" text-anchor="middle">se\u00f1al circulando</text></svg>';
+  }
+  if (clave === "consigna") {
+    return '<svg viewBox="0 0 300 66" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect x="18" y="12" width="264" height="20" rx="5" fill="#FDF8F3" stroke="#d7c6b0"/>' +
+      '<text x="28" y="26" font-family="DM Sans" font-size="10" fill="#2C2416">Monitoreo</text>' +
+      '<path d="M 268 19 l 5 5 l 5 -5" fill="none" stroke="#8B6F47" stroke-width="1.4"/>' +
+      '<rect x="18" y="38" width="74" height="18" rx="5" fill="#B85C50"/>' +
+      '<text x="55" y="51" font-family="DM Sans" font-size="9.5" font-weight="700" fill="#FDF8F3" text-anchor="middle">Verificar</text>' +
+      '<rect x="98" y="38" width="88" height="18" rx="5" fill="#8B6F47"/>' +
+      '<text x="142" y="51" font-family="DM Sans" font-size="9.5" font-weight="700" fill="#FDF8F3" text-anchor="middle">Modo guiado</text>' +
+      '<rect x="192" y="38" width="90" height="18" rx="5" fill="none" stroke="#cbb79c"/>' +
+      '<text x="237" y="51" font-family="DM Sans" font-size="9.5" font-weight="700" fill="#8B6F47" text-anchor="middle">Comparar</text></svg>';
+  }
+  return '<svg viewBox="0 0 300 74" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect x="14" y="10" width="52" height="30" rx="4" fill="#AEB6BA" stroke="#3c4245"/>' +
+    '<text x="40" y="29" font-family="DM Sans" font-size="8" fill="#2C2416" text-anchor="middle">monitores</text>' +
+    '<rect x="14" y="46" width="120" height="18" rx="3" fill="#D3746D" stroke="#8f3d38"/>' +
+    '<text x="74" y="59" font-family="DM Sans" font-size="8" fill="#f6e4e0" text-anchor="middle">consola 8 canales</text>' +
+    '<rect x="76" y="10" width="58" height="30" rx="4" fill="#C6D4E2" stroke="#5d7186"/>' +
+    '<text x="105" y="29" font-family="DM Sans" font-size="8" fill="#2C2416" text-anchor="middle">reverb</text>' +
+    '<rect x="144" y="10" width="60" height="54" rx="4" fill="#ADCA90" stroke="#6f8f55"/>' +
+    '<text x="174" y="40" font-family="DM Sans" font-size="8" fill="#2C2416" text-anchor="middle">grabador</text>' +
+    '<rect x="214" y="10" width="72" height="54" rx="4" fill="#A67B5B" stroke="#5f4530"/>' +
+    '<text x="250" y="34" font-family="DM Sans" font-size="8" fill="#FDF8F3" text-anchor="middle">panel de</text>' +
+    '<text x="250" y="44" font-family="DM Sans" font-size="8" fill="#FDF8F3" text-anchor="middle">cables</text></svg>';
+}
+
+function pintarOnda() {
+  var p = ondaPasos[pasoOnda];
+  var barras = "";
+  for (var i = 0; i < ondaPasos.length; i++) {
+    barras = barras + "<span class='" + (i <= pasoOnda ? "hecho" : "") + "'></span>";
+  }
+  document.getElementById("pasosOnda").innerHTML = barras;
+  document.getElementById("tituloOnda").textContent = p.titulo;
+  document.getElementById("ilustraOnda").innerHTML = dibujoOnda(p.dibujo);
+  document.getElementById("cuerpoOnda").innerHTML = "<p>" + p.cuerpo + "</p>";
+  document.getElementById("botonAtrasOnda").disabled = pasoOnda === 0;
+  document.getElementById("botonSigueOnda").textContent =
+    pasoOnda === ondaPasos.length - 1 ? "Empezar" : "Siguiente";
+}
+
+function abrirOnda() {
+  pasoOnda = 0;
+  pintarOnda();
+  document.getElementById("veloOnda").classList.add("abierto");
+  document.getElementById("botonSigueOnda").focus();
+}
+
+function cerrarOnda() {
+  document.getElementById("veloOnda").classList.remove("abierto");
+}
+
+function avanzarOnda() {
+  if (pasoOnda === ondaPasos.length - 1) {
+    cerrarOnda();
+    return;
+  }
+  pasoOnda = pasoOnda + 1;
+  pintarOnda();
+}
+
+function retrocederOnda() {
+  if (pasoOnda === 0) {
+    return;
+  }
+  pasoOnda = pasoOnda - 1;
+  pintarOnda();
+}
+
+function nuncaMasOnda() {
+  if (window.localStorage) {
+    try {
+      window.localStorage.setItem("mimetikaConectividadOnda", "visto");
+    } catch (falla) {
+      cerrarOnda();
+      return;
+    }
+  }
+  cerrarOnda();
+}
+
+function iniciar() {
+  var caja = document.getElementById("lienzoCaja");
+  avisoCaja = document.getElementById("aviso");
+  var svg = nodo("svg", { viewBox: "0 0 2040 1200", xmlns: NS, id: "lienzoDiagrama" });
+  lienzo = svg;
+  armarDefiniciones(svg);
+  var capa = nodo("g", { id: "capaEquipos" }, svg);
+  armarMonitores(capa);
+  armarMicrofonos(capa);
+  armarCompresor(capa);
+  armarReverb(capa);
+  armarConsola(capa);
+  armarGrabador(capa);
+  armarComputadora(capa);
+  armarLeyenda(capa);
+  armarDiagnostico(capa);
+  armarSecuencia(capa);
+  armarRack(capa);
+  armarTapas(svg);
+  armarBocas(svg);
+  nodo("g", { id: "capaRealces" }, svg);
+  nodo("g", { id: "capaComparar" }, svg);
+  nodo("g", { id: "capaGuia" }, svg);
+  nodo("g", { id: "capaSombrasCables" }, svg);
+  var capaCables = nodo("g", { id: "capaCables" }, svg);
+  caja.appendChild(svg);
+  armarCables(capaCables);
+  refrescarCables();
+  pintarNivel("monitorIzq");
+  pintarNivel("monitorDer");
+  refrescarSecuencia();
+  armarSelectorConsignas();
+  apilarEstado();
+  revisarTodo();
+
+  window.addEventListener("pointermove", moverArrastre, { passive: false });
+  window.addEventListener("pointerup", soltarArrastre);
+  window.addEventListener("pointercancel", soltarArrastre);
+  svg.addEventListener("pointerdown", arrancarPaneo);
+  svg.addEventListener("wheel", rodarRueda, { passive: false });
+  document.getElementById("botonSoltar").addEventListener("click", soltarTodo);
+  document.getElementById("botonReiniciar").addEventListener("click", reiniciarTodo);
+  document.getElementById("botonContinuar").addEventListener("click", cerrarCartelLogro);
+  document.getElementById("botonEntrarLlave").addEventListener("click", probarLlave);
+  document.getElementById("botonCancelarLlave").addEventListener("click", cerrarCartelLlave);
+  document.getElementById("campoLlave").addEventListener("keydown", function (evento) {
+    if (evento.key === "Enter") {
+      probarLlave();
+    }
+  });
+  document.getElementById("veloLlave").addEventListener("click", function (evento) {
+    if (evento.target.id === "veloLlave") {
+      cerrarCartelLlave();
+    }
+  });
+  document.getElementById("veloLogro").addEventListener("click", function (evento) {
+    if (evento.target.id === "veloLogro") {
+      cerrarCartelLogro();
+    }
+  });
+  window.addEventListener("keydown", function (evento) {
+    if (evento.key === "Escape") {
+      cerrarCartelLogro();
+      cerrarCartelLlave();
+      cerrarOnda();
+      document.getElementById("veloBitacora").classList.remove("abierto");
+      document.getElementById("veloConsigna").classList.remove("abierto");
+      document.getElementById("veloNombre").classList.remove("abierto");
+    }
+  });
+  document.getElementById("botonVerificar").addEventListener("click", verificarConsigna);
+  document.getElementById("botonResolver").addEventListener("click", pedirResolver);
+  document.getElementById("botonTxt").addEventListener("click", exportarPatchList);
+  document.getElementById("botonSvg").addEventListener("click", exportarSvg);
+  document.getElementById("botonPng").addEventListener("click", exportarPng);
+  document.getElementById("botonPdf").addEventListener("click", exportarPdf);
+  document.getElementById("botonGuardar").addEventListener("click", guardarPreset);
+  document.getElementById("botonCargar").addEventListener("click", cargarPreset);
+  document.getElementById("botonBorrar").addEventListener("click", borrarPreset);
+  document.getElementById("botonDeshacer").addEventListener("click", deshacer);
+  document.getElementById("botonRehacer").addEventListener("click", rehacer);
+  document.getElementById("botonAcercar").addEventListener("click", function () {
+    escalarVista(0.82, vista.x + vista.w / 2, vista.y + vista.h / 2);
+  });
+  document.getElementById("botonAlejar").addEventListener("click", function () {
+    escalarVista(1.22, vista.x + vista.w / 2, vista.y + vista.h / 2);
+  });
+  document.getElementById("botonEncuadrar").addEventListener("click", encuadrar);
+  document.getElementById("botonGuiado").addEventListener("click", alternarGuiado);
+  document.getElementById("botonComparar").addEventListener("click", alternarComparacion);
+  document.getElementById("botonPlanilla").addEventListener("click", bajarPlanilla);
+  document.getElementById("botonBitacora").addEventListener("click", abrirBitacora);
+  document.getElementById("botonCerrarBitacora").addEventListener("click", function () {
+    document.getElementById("veloBitacora").classList.remove("abierto");
+  });
+  document.getElementById("botonBajarBitacora").addEventListener("click", bajarBitacora);
+  document.getElementById("botonBorrarBitacora").addEventListener("click", function () {
+    bitacora = [];
+    arranqueSesion = new Date().getTime();
+    abrirBitacora();
+  });
+  document.getElementById("botonNuevaConsigna").addEventListener("click", abrirNuevaConsigna);
+  document.getElementById("botonGrabarConsigna").addEventListener("click", grabarConsigna);
+  document.getElementById("botonCancelarConsigna").addEventListener("click", function () {
+    document.getElementById("veloConsigna").classList.remove("abierto");
+  });
+  document.getElementById("botonArrancarExamen").addEventListener("click", confirmarNombre);
+  document.getElementById("botonCancelarNombre").addEventListener("click", function () {
+    document.getElementById("veloNombre").classList.remove("abierto");
+  });
+  document.getElementById("campoNombre").addEventListener("keydown", function (evento) {
+    if (evento.key === "Enter") {
+      confirmarNombre();
+    }
+  });
+  document.getElementById("botonAyuda").addEventListener("click", abrirOnda);
+  document.getElementById("botonSigueOnda").addEventListener("click", avanzarOnda);
+  document.getElementById("botonAtrasOnda").addEventListener("click", retrocederOnda);
+  document.getElementById("botonSaltarOnda").addEventListener("click", nuncaMasOnda);
+  document.getElementById("botonFalla").addEventListener("click", sembrarFalla);
+  document.getElementById("botonPista").addEventListener("click", darPista);
+  document.getElementById("botonExamen").addEventListener("click", pedirNombre);
+  document.getElementById("botonEnlace").addEventListener("click", copiarEnlace);
+  document.getElementById("botonProyector").addEventListener("click", alternarProyector);
+  document.getElementById("salirProyector").addEventListener("click", alternarProyector);
+  window.addEventListener("keydown", atajoDeTeclado);
+  armarSelectorFallas();
+  abrirBase(function () {
+    listarPresets();
+    traerConsignas();
+  });
+  traerDelNavegador();
+  appLista = true;
+  anotarBitacora("Abri\u00f3 el estudio");
+  if (!window.localStorage || !window.localStorage.getItem("mimetikaConectividadOnda")) {
+    abrirOnda();
+  }
+}
+
+document.addEventListener("DOMContentLoaded", iniciar);
+</script>
+</body>
+</html>
